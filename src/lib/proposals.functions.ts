@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SITE_URL } from "@/lib/aeo";
+import { BILLING_ISSUERS, socialMediaPayment, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
 
 export interface PricingLine {
   item: string;
@@ -46,10 +47,12 @@ export interface Proposal {
   signed_pdf_path?: string | null;
   change_request?: string | null;
   kind?: string;
+  issuer_name: BillingIssuer;
+  billing_terms_type: BillingTermsType;
 }
 
 const PROPOSAL_COLUMNS =
-  "kind, billing_number, expires_at, confirmed_at, signer_name, signed_pdf_path, change_request, id, lead_id, title, client_name, client_company, client_email, scope, deliverables, pricing, currency, notes, terms, valid_until, status, version, share_token, sent_at, viewed_at, created_at";
+  "issuer_name, billing_terms_type, kind, billing_number, expires_at, confirmed_at, signer_name, signed_pdf_path, change_request, id, lead_id, title, client_name, client_company, client_email, scope, deliverables, pricing, currency, notes, terms, valid_until, status, version, share_token, sent_at, viewed_at, created_at";
 
 const pricingSchema = z.array(
   z.object({
@@ -146,6 +149,8 @@ const proposalSchema = z.object({
   terms: z.string().trim().max(6000).default(""),
   validUntil: z.string().max(20).optional().or(z.literal("")),
   kind: z.enum(["proposal", "billing"]).default("proposal"),
+  issuerName: z.enum(BILLING_ISSUERS).default("Vizogen"),
+  billingTermsType: z.enum(["general", "social_media"]).default("general"),
 });
 
 export const saveProposal = createServerFn({ method: "POST" })
@@ -167,6 +172,8 @@ export const saveProposal = createServerFn({ method: "POST" })
       terms: data.terms,
       valid_until: data.validUntil || null,
       kind: data.kind,
+      issuer_name: data.issuerName,
+      billing_terms_type: data.billingTermsType,
       created_by: context.userId,
     };
 
@@ -243,6 +250,8 @@ export const sendProposal = createServerFn({ method: "POST" })
     const totals = billingTotals(row.pricing ?? []);
     const pdf = await renderBillingPdf({
       billingNumber,
+      issuerName: row.issuer_name,
+      billingTermsType: row.billing_terms_type,
       title: row.title,
       clientName: row.client_name,
       clientCompany: row.client_company,
@@ -258,7 +267,7 @@ export const sendProposal = createServerFn({ method: "POST" })
     const recipients = Array.from(new Set([row.client_email, ...data.cc].map((e) => e.toLowerCase())));
     const sent = await sendGmail(
       recipients.join(", "),
-      `Your Quotation/Invoice ${billingNumber} from Vizogen`,
+      `Your Quotation/Invoice ${billingNumber} from ${row.issuer_name}`,
       buildBillingSentEmail({
         billingNumber,
         clientName: row.client_name,
@@ -266,6 +275,11 @@ export const sendProposal = createServerFn({ method: "POST" })
         validity: new Date(row.valid_until ?? expiresAt).toLocaleDateString("en-IN"),
         link,
         message: data.message,
+        issuerName: row.issuer_name,
+        ...(row.billing_terms_type === "social_media" ? {
+          advance: formatAmount(socialMediaPayment(totals.total, row.created_at).advance, row.currency),
+          advanceDue: new Date(socialMediaPayment(totals.total, row.created_at).dueAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
+        } : {}),
       }),
       [{ filename: `${billingNumber}.pdf`, contentType: "application/pdf", base64: toBase64(pdf) }],
     );

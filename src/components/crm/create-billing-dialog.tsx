@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, MessageCircle, Plus, Save, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { parseExtraEmails } from "@/lib/extra-emails";
+import { BILLING_ISSUERS, SOCIAL_MEDIA_TERMS, socialMediaPayment, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
 import {
   saveProposal,
   sendProposal,
@@ -64,6 +65,9 @@ export function CreateBillingDialog({
   const [phone, setPhone] = useState(fixedLead?.phone ?? "");
   const [items, setItems] = useState<PricingLine[]>([{ item: "", qty: 1, price: 0 }]);
   const [notes, setNotes] = useState("");
+  const [issuer, setIssuer] = useState<BillingIssuer>("NG Marketing Solution");
+  const [termsType, setTermsType] = useState<BillingTermsType>("general");
+  const [terms, setTerms] = useState("All fees are non-refundable.");
   const [validUntil, setValidUntil] = useState(plusDays(14));
 
   const [billId, setBillId] = useState<string | undefined>();
@@ -76,6 +80,9 @@ export function CreateBillingDialog({
     setPhone(fixedLead?.phone ?? "");
     setItems([{ item: "", qty: 1, price: 0 }]);
     setNotes("");
+    setIssuer("NG Marketing Solution");
+    setTermsType("general");
+    setTerms("All fees are non-refundable.");
     setExtraEmails("");
     setValidUntil(plusDays(14));
   };
@@ -121,7 +128,9 @@ export function CreateBillingDialog({
         pricing,
         currency: "INR",
         notes,
-        terms: "All fees are non-refundable.",
+        terms,
+        issuerName: issuer,
+        billingTermsType: termsType,
         validUntil,
         kind: "billing",
       },
@@ -147,8 +156,8 @@ export function CreateBillingDialog({
         await send({
           data: {
             id: bill.id,
-            subject: `Your bill from Vizogen`,
-            message: `Dear ${clientName},\n\nPlease find your Vizogen bill attached. Kindly review, sign and complete the payment via UPI using the secure link below.`,
+            subject: `Your bill from ${issuer}`,
+            message: `Dear ${clientName},\n\nPlease find your bill from ${issuer} attached. Kindly review the services and payment terms, digitally sign, and complete the payment as agreed using the secure link below.`,
             cc: extra.list,
           },
         });
@@ -156,7 +165,7 @@ export function CreateBillingDialog({
       } else if (mode === "wa") {
         const { link } = await sendWa({ data: { id: bill.id } });
         const text = encodeURIComponent(
-          `Hi ${clientName}, your Vizogen bill for ₹${total.toLocaleString("en-IN")} is ready. Please review, sign and pay securely via UPI using the link below:\n\n${link}\n\nRegards,\nVizogen Team`,
+          `Dear ${clientName}, your bill from ${issuer} for ₹${total.toLocaleString("en-IN")} is ready. Please review the services and payment terms and digitally sign using the link below:\n\n${link}\n\nRegards,\n${issuer}`,
         );
         window.open(`https://wa.me/${toWa(phone)}?text=${text}`, "_blank");
         toast.success("Bill ready to share", { description: "WhatsApp is opening with your bill link." });
@@ -180,6 +189,13 @@ export function CreateBillingDialog({
           <DialogTitle>Create Billing</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="bill-issuer">Billed by</Label>
+            <Select value={issuer} onValueChange={(value) => { if (value === "Vizogen" || value === "NG Marketing Solution") setIssuer(value); }}>
+              <SelectTrigger id="bill-issuer"><SelectValue /></SelectTrigger>
+              <SelectContent>{BILLING_ISSUERS.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
           {!fixedLead ? (
             <div className="space-y-1.5">
               <Label>Lead</Label>
@@ -205,21 +221,34 @@ export function CreateBillingDialog({
             <div className="space-y-1.5"><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
           </div>
           <div className="space-y-2">
-            <Label>Items</Label>
+            <Label>Services</Label>
             {items.map((l, i) => (
-              <div key={i} className="grid grid-cols-[1fr_70px_110px_auto] gap-2">
-                <Input placeholder="Item / service" value={l.item} onChange={(e) => setItem(i, { item: e.target.value })} />
-                <Input type="number" min={1} value={l.qty} onChange={(e) => setItem(i, { qty: Math.max(1, Number(e.target.value) || 1) })} />
-                <Input type="number" min={0} placeholder="Rate ₹" value={l.price || ""} onChange={(e) => setItem(i, { price: Math.max(0, Number(e.target.value) || 0) })} />
-                <Button type="button" variant="ghost" size="icon" disabled={items.length === 1} onClick={() => setItems((a) => a.filter((_, idx) => idx !== i))}>
+              <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_70px_110px_auto]">
+                <Input aria-label={`Service ${i + 1}`} className="col-span-3 sm:col-span-1" maxLength={160} placeholder="Service name / description" value={l.item} onChange={(e) => setItem(i, { item: e.target.value })} />
+                <Input aria-label={`Quantity ${i + 1}`} type="number" min={1} max={999} value={l.qty} onChange={(e) => setItem(i, { qty: Math.max(1, Number(e.target.value) || 1) })} />
+                <Input aria-label={`Rate ${i + 1}`} type="number" min={0} step="0.01" placeholder="Rate ₹" value={l.price || ""} onChange={(e) => setItem(i, { price: Math.max(0, Number(e.target.value) || 0) })} />
+                <Button aria-label={`Remove service ${i + 1}`} type="button" variant="ghost" size="icon" disabled={items.length === 1} onClick={() => setItems((a) => a.filter((_, idx) => idx !== i))}>
                   <Trash2 className="size-4" />
                 </Button>
               </div>
             ))}
-            <Button type="button" variant="outline" size="sm" onClick={() => setItems((a) => [...a, { item: "", qty: 1, price: 0 }])}>
-              <Plus className="size-4" /> Add item
+            <Button type="button" variant="outline" size="sm" disabled={items.length >= 30} onClick={() => setItems((a) => [...a, { item: "", qty: 1, price: 0 }])}>
+              <Plus className="size-4" /> Add service
             </Button>
             <p className="text-right text-lg font-semibold text-foreground">Total: ₹{total.toLocaleString("en-IN")}</p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="bill-terms-type">Terms &amp; Conditions</Label>
+            <Select value={termsType} onValueChange={(value) => {
+              if (value !== "general" && value !== "social_media") return;
+              setTermsType(value);
+              setTerms(value === "social_media" ? SOCIAL_MEDIA_TERMS : "All fees are non-refundable.");
+            }}>
+              <SelectTrigger id="bill-terms-type"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="general">General services</SelectItem><SelectItem value="social_media">Social media services — 50% advance</SelectItem></SelectContent>
+            </Select>
+            <Textarea aria-label="Billing terms and conditions" rows={6} maxLength={6000} value={terms} onChange={(e) => setTerms(e.target.value)} />
+            {termsType === "social_media" ? <p className="text-sm font-medium text-foreground">50% advance: ₹{socialMediaPayment(total, new Date().toISOString()).advance.toLocaleString("en-IN")} · Work starts after advance payment is received.</p> : null}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5"><Label>Valid till</Label><Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} /></div>

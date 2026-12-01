@@ -1,16 +1,16 @@
 const BRAND = "#2F80FF";
 
-const wrap = (inner: string) => `
+const wrap = (inner: string, issuer = "Vizogen") => `
 <div style="font-family:Arial,Helvetica,sans-serif;background:#f6f7fb;padding:28px;color:#14161F">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e7e9f0">
     <div style="background:linear-gradient(90deg,#2F80FF,#8B2FE0 60%,#E91E8C);padding:20px 26px;color:#ffffff;font-size:20px;font-weight:700">
-      Vizogen
+      ${issuer}
     </div>
     <div style="padding:26px">
       ${inner}
     </div>
     <div style="padding:18px 26px;border-top:1px solid #eef0f6;font-size:12px;color:#8a8f9c">
-      Vizogen — AI automation for Google Business Profiles<br/>
+      ${issuer} — Marketing &amp; automation services<br/>
       info.vizogen@gmail.com · +91 84889 18358 · www.vizogen.in
     </div>
   </div>
@@ -117,6 +117,9 @@ export function buildInvoiceEmail(input: {
 }
 
 export function buildBillingSentEmail(input: {
+  issuerName?: string;
+  advance?: string;
+  advanceDue?: string;
   billingNumber: string;
   clientName: string;
   total: string;
@@ -130,9 +133,11 @@ export function buildBillingSentEmail(input: {
     ${input.message ? `<p style="margin:0 0 14px;color:#4a4f5c;white-space:pre-line">${esc(input.message)}</p>` : ""}
     <table style="font-size:14px;margin-bottom:18px">
       <tr><td style="padding:4px 16px 4px 0;color:#8a8f9c">Billing no.</td><td><b>${esc(input.billingNumber)}</b></td></tr>
+      <tr><td style="padding:4px 16px 4px 0;color:#8a8f9c">Billed by</td><td>${esc(input.issuerName ?? "Vizogen")}</td></tr>
       <tr><td style="padding:4px 16px 4px 0;color:#8a8f9c">Total</td><td><b>${esc(input.total)}</b></td></tr>
       <tr><td style="padding:4px 16px 4px 0;color:#8a8f9c">Valid until</td><td>${esc(input.validity)}</td></tr>
     </table>
+    ${input.advance ? `<p style="margin:0 0 18px;color:#4a4f5c"><b>50% advance: ${esc(input.advance)}</b>, due ${esc(input.advanceDue ?? "as agreed")}. Work starts only after the advance payment and required account access are received. Signing does not confirm payment.</p>` : ""}
     <p style="margin:0">
       <a href="${input.link}" style="display:inline-block;background:linear-gradient(90deg,#2F80FF,#8B2FE0);background-color:${BRAND};color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700;margin:0 8px 8px 0">Review &amp; Accept</a>
       <a href="${input.link}#changes" style="display:inline-block;border:2px solid ${BRAND};color:${BRAND};text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:700">Request Changes</a>
@@ -142,19 +147,20 @@ export function buildBillingSentEmail(input: {
       <span style="color:#8a8f9c;font-size:12px">Or scan the UPI QR in the attached PDF / on the billing page.</span>
     </div>
     <p style="margin:16px 0 0;font-size:13px;color:#8a8f9c">The billing PDF is attached.</p>
-  `);
+  `, esc(input.issuerName ?? "Vizogen"));
 }
 
-export function buildBillingConfirmedClientEmail(input: { clientName: string; billingNumber: string; total: string }) {
+export function buildBillingConfirmedClientEmail(input: { clientName: string; billingNumber: string; total: string; issuerName?: string; advance?: string; advanceDue?: string }) {
   return wrap(`
     <h2 style="margin:0 0 10px;font-size:22px">Thank you, ${esc(input.clientName)}!</h2>
     <p style="margin:0 0 12px;color:#4a4f5c">Billing <b>${esc(input.billingNumber)}</b> is signed and confirmed for <b>${esc(input.total)}</b>.</p>
     <p style="margin:0;color:#4a4f5c">Your signed copy is attached. Our team will contact you shortly about next steps.</p>
+    ${input.advance ? `<p style="margin:14px 0;color:#4a4f5c"><b>50% advance: ${esc(input.advance)}</b>, due ${esc(input.advanceDue ?? "as agreed")}. Work starts after payment is received. Your signature is not a payment receipt.</p>` : ""}
     <div style="margin:18px 0 0;padding:14px;border-radius:12px;background:#f6f7fb;font-size:14px">
       <b>Pay via UPI</b><br/>UPI ID: <b>9586387958@kotakbank</b><br/>Amount: <b>${esc(input.total)}</b><br/>
       <span style="color:#8a8f9c;font-size:12px">Or scan the UPI QR in the attached PDF / on the billing page.</span>
     </div>
-  `);
+  `, esc(input.issuerName ?? "Vizogen"));
 }
 
 export function buildBillingConfirmedAdminEmail(input: {

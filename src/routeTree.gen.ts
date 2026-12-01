@@ -42,6 +42,7 @@ import { Route as RealestateMarketingSoftwareRouteImport } from './routes/reales
 import { Route as RestaurantMarketingSoftwareRouteImport } from './routes/restaurant-marketing-software'
 import { Route as SalonMarketingSoftwareRouteImport } from './routes/salon-marketing-software'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SocialMediaTermsAndConditionsRouteImport } from './routes/social-media-terms-and-conditions'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
 import { Route as TourTravelMarketingSoftwareRouteImport } from './routes/tour-travel-marketing-software'
 import { Route as WhatsappApiRouteImport } from './routes/whatsapp-api'
@@ -287,6 +288,12 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SocialMediaTermsAndConditionsRoute =
+  SocialMediaTermsAndConditionsRouteImport.update({
+    id: '/social-media-terms-and-conditions',
+    path: '/social-media-terms-and-conditions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
   id: '/terms-and-conditions',
   path: '/terms-and-conditions',
@@ -713,6 +720,7 @@ export interface FileRoutesByFullPath {
   '/restaurant-marketing-software': typeof RestaurantMarketingSoftwareRoute
   '/salon-marketing-software': typeof SalonMarketingSoftwareRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/social-media-terms-and-conditions': typeof SocialMediaTermsAndConditionsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/tour-travel-marketing-software': typeof TourTravelMarketingSoftwareRoute
   '/whatsapp-api': typeof WhatsappApiRoute
@@ -820,6 +828,7 @@ export interface FileRoutesByTo {
   '/restaurant-marketing-software': typeof RestaurantMarketingSoftwareRoute
   '/salon-marketing-software': typeof SalonMarketingSoftwareRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/social-media-terms-and-conditions': typeof SocialMediaTermsAndConditionsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/tour-travel-marketing-software': typeof TourTravelMarketingSoftwareRoute
   '/whatsapp-api': typeof WhatsappApiRoute
@@ -928,6 +937,7 @@ export interface FileRoutesById {
   '/restaurant-marketing-software': typeof RestaurantMarketingSoftwareRoute
   '/salon-marketing-software': typeof SalonMarketingSoftwareRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/social-media-terms-and-conditions': typeof SocialMediaTermsAndConditionsRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/tour-travel-marketing-software': typeof TourTravelMarketingSoftwareRoute
   '/whatsapp-api': typeof WhatsappApiRoute
@@ -1037,6 +1047,7 @@ export interface FileRouteTypes {
     | '/restaurant-marketing-software'
     | '/salon-marketing-software'
     | '/sitemap.xml'
+    | '/social-media-terms-and-conditions'
     | '/terms-and-conditions'
     | '/tour-travel-marketing-software'
     | '/whatsapp-api'
@@ -1144,6 +1155,7 @@ export interface FileRouteTypes {
     | '/restaurant-marketing-software'
     | '/salon-marketing-software'
     | '/sitemap.xml'
+    | '/social-media-terms-and-conditions'
     | '/terms-and-conditions'
     | '/tour-travel-marketing-software'
     | '/whatsapp-api'
@@ -1251,6 +1263,7 @@ export interface FileRouteTypes {
     | '/restaurant-marketing-software'
     | '/salon-marketing-software'
     | '/sitemap.xml'
+    | '/social-media-terms-and-conditions'
     | '/terms-and-conditions'
     | '/tour-travel-marketing-software'
     | '/whatsapp-api'
@@ -1361,6 +1374,7 @@ export interface RootRouteChildren {
   RestaurantMarketingSoftwareRoute: typeof RestaurantMarketingSoftwareRoute
   SalonMarketingSoftwareRoute: typeof SalonMarketingSoftwareRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SocialMediaTermsAndConditionsRoute: typeof SocialMediaTermsAndConditionsRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
   TourTravelMarketingSoftwareRoute: typeof TourTravelMarketingSoftwareRoute
   WhatsappApiRoute: typeof WhatsappApiRoute
@@ -1648,6 +1662,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/social-media-terms-and-conditions': {
+      id: '/social-media-terms-and-conditions'
+      path: '/social-media-terms-and-conditions'
+      fullPath: '/social-media-terms-and-conditions'
+      preLoaderRoute: typeof SocialMediaTermsAndConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms-and-conditions': {
@@ -2284,6 +2305,7 @@ const rootRouteChildren: RootRouteChildren = {
   RestaurantMarketingSoftwareRoute: RestaurantMarketingSoftwareRoute,
   SalonMarketingSoftwareRoute: SalonMarketingSoftwareRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SocialMediaTermsAndConditionsRoute: SocialMediaTermsAndConditionsRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,
   TourTravelMarketingSoftwareRoute: TourTravelMarketingSoftwareRoute,
   WhatsappApiRoute: WhatsappApiRoute,

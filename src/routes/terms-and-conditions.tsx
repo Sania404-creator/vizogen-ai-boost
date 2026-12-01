@@ -72,7 +72,7 @@ const sections: LegalSection[] = [
       <LegalList
         items={[
           "All prices listed on the website are in the currency shown (INR or USD equivalent) and are the final amounts payable unless stated otherwise.",
-          "Payment must be completed in full before any service, plan, or feature is activated. No service, subscription, or one-time plan will be provisioned, unlocked, or made available until payment is successfully received and confirmed by our payment gateway.",
+          "Payment must be completed in full before any platform subscription, plan, or feature is activated. Separately quoted social media services follow the payment schedule in the accepted bill/proposal, including a 50% advance before work begins.",
           "Subscription plans (Starter, Growth, Pro) renew automatically for the billing cycle selected (quarterly or yearly) unless cancelled before the renewal date.",
           "One-time service plans (e.g. GMB Assistance & Update Plan, GMB Creation & Management Plan) are billed once and do not renew automatically.",
         ]}
@@ -84,7 +84,7 @@ const sections: LegalSection[] = [
     title: "6. Activation Policy",
     body: (
       <p>
-        Services are activated ONLY after payment is successfully processed and confirmed. There is
+        Platform plans are activated ONLY after payment is successfully processed and confirmed. There is
         no provisional, trial, or pre-payment activation of any paid plan or feature unless
         explicitly offered as part of a clearly-labeled free trial. If a payment fails, is reversed,
         or is disputed after activation, Vizogen reserves the right to immediately suspend or
@@ -235,6 +235,11 @@ const sections: LegalSection[] = [
         </div>
       </dl>
     ),
+  },
+  {
+    id: "social-media-services",
+    title: "Social Media Services",
+    body: <p>Social media services supplied by NG Marketing Solution are governed by the accepted bill/proposal and our <a href="/social-media-terms-and-conditions" className="font-semibold text-primary underline">Social Media Terms &amp; Conditions</a>. These cover advance payment, scope, approvals, revisions, advertising spend and content rights.</p>,
   },
 ];
 

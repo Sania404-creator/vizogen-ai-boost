@@ -1,8 +1,11 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { UPI_ID, billingTotals, formatAmount, istDateTime, upiPayLink, type BillingLine } from "@/lib/billing";
 import { NAP } from "@/lib/aeo";
+import { socialMediaPayment, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
 
 export interface BillingDoc {
+  issuerName: BillingIssuer;
+  billingTermsType: BillingTermsType;
   billingNumber: string;
   title: string;
   clientName: string;
@@ -61,6 +64,7 @@ export async function billingHash(doc: BillingDoc) {
   const canonical = JSON.stringify([
     doc.billingNumber, doc.title, doc.clientName, doc.clientCompany, doc.scope,
     doc.pricing, doc.currency, doc.notes, doc.terms, doc.validUntil,
+    doc.issuerName, doc.billingTermsType,
   ]);
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -68,8 +72,8 @@ export async function billingHash(doc: BillingDoc) {
 
 export async function renderBillingPdf(doc: BillingDoc, sig?: SignatureInfo) {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Vizogen billing ${doc.billingNumber}`);
-  pdf.setAuthor(NAP.name);
+  pdf.setTitle(`${doc.issuerName} billing ${doc.billingNumber}`);
+  pdf.setAuthor(doc.issuerName);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const mono = await pdf.embedFont(StandardFonts.Courier);
@@ -94,7 +98,7 @@ export async function renderBillingPdf(doc: BillingDoc, sig?: SignatureInfo) {
   };
 
   page.drawRectangle({ x: 0, y: H - 90, width: W, height: 90, color: BLUE });
-  page.drawText("Vizogen", { x: M, y: H - 52, size: 24, font: bold, color: rgb(1, 1, 1) });
+  page.drawText(doc.issuerName, { x: M, y: H - 52, size: 24, font: bold, color: rgb(1, 1, 1) });
   page.drawText(clean(`Billing ${doc.billingNumber}`), { x: M, y: H - 74, size: 11, font, color: rgb(1, 1, 1) });
   y = H - 120;
 
@@ -106,7 +110,7 @@ export async function renderBillingPdf(doc: BillingDoc, sig?: SignatureInfo) {
   text(`${doc.clientName}  ${doc.clientEmail}`, M, 10, font, MUTED);
   if (doc.validUntil) text(`Valid until: ${new Date(doc.validUntil).toLocaleDateString("en-IN")}`, 360);
   y -= 14;
-  text(`Billed by: ${NAP.name}, ${NAP.locality}, ${NAP.region}`, M, 10, font, MUTED);
+  text(`Billed by: ${doc.issuerName}, ${NAP.locality}, ${NAP.region}`, M, 10, font, MUTED);
   y -= 26;
 
   if (doc.scope) {
@@ -146,6 +150,14 @@ export async function renderBillingPdf(doc: BillingDoc, sig?: SignatureInfo) {
   text("Total", 390, 11, bold);
   text(formatAmount(t.total, doc.currency, true), 475, 11, bold);
   y -= 28;
+
+  if (doc.billingTermsType === "social_media") {
+    const payment = socialMediaPayment(t.total, doc.createdAt);
+    ensure(62);
+    para(`50% advance: ${formatAmount(payment.advance, doc.currency, true)} - due ${new Date(payment.dueAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}.`);
+    para(`Balance: ${formatAmount(payment.balance, doc.currency, true)}. Work starts only after receipt of the advance and required account access.`);
+    y -= 12;
+  }
 
   if (doc.currency === "INR" && t.total > 0) {
     ensure(130);

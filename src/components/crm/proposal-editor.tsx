@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, MessageCircle, Plus, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { parseExtraEmails } from "@/lib/extra-emails";
+import { BILLING_ISSUERS, SOCIAL_MEDIA_TERMS, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
 import {
   listTemplates,
   saveProposal,
@@ -53,6 +54,8 @@ export function ProposalEditor({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [extraEmails, setExtraEmails] = useState("");
+  const [issuer, setIssuer] = useState<BillingIssuer>("Vizogen");
+  const [termsType, setTermsType] = useState<BillingTermsType>("general");
 
   const fetchTemplates = useServerFn(listTemplates);
   const save = useServerFn(saveProposal);
@@ -87,6 +90,7 @@ export function ProposalEditor({
     setPricing(t.pricing.length ? t.pricing : [{ item: "", qty: 1, price: 0 }]);
     setNotes(t.notes);
     setTerms(t.terms);
+    setTermsType("general");
   };
 
   const total = pricing.reduce((sum, l) => sum + l.qty * l.price, 0);
@@ -125,6 +129,8 @@ export function ProposalEditor({
           currency,
           notes,
           terms,
+          issuerName: issuer,
+          billingTermsType: termsType,
           validUntil,
         },
       });
@@ -177,6 +183,8 @@ export function ProposalEditor({
           currency,
           notes,
           terms,
+          issuerName: issuer,
+          billingTermsType: termsType,
           validUntil,
         },
       });
@@ -205,6 +213,13 @@ export function ProposalEditor({
         </DialogHeader>
 
         <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="proposal-issuer">Issued by</Label>
+            <Select value={issuer} onValueChange={(value) => { if (value === "Vizogen" || value === "NG Marketing Solution") setIssuer(value); }}>
+              <SelectTrigger id="proposal-issuer"><SelectValue /></SelectTrigger>
+              <SelectContent>{BILLING_ISSUERS.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Start from a template</Label>
@@ -329,6 +344,14 @@ export function ProposalEditor({
           </div>
           <div className="space-y-1.5">
             <Label>Terms</Label>
+            <Select value={termsType} onValueChange={(value) => {
+              if (value !== "general" && value !== "social_media") return;
+              setTermsType(value);
+              setTerms(value === "social_media" ? SOCIAL_MEDIA_TERMS : "All fees are non-refundable. Invoices are payable in advance of each billing cycle.");
+            }}>
+              <SelectTrigger aria-label="Proposal terms template"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="general">General services</SelectItem><SelectItem value="social_media">Social media services — 50% advance</SelectItem></SelectContent>
+            </Select>
             <Textarea rows={2} value={terms} onChange={(e) => setTerms(e.target.value)} />
           </div>
 

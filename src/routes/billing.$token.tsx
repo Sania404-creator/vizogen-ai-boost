@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Download, Eraser, Loader2, MessageCircle, PenLine, Send } from "lucide-react";
 import { downloadBillingPdf, getBilling, requestBillingChanges, signBilling } from "@/lib/billing.functions";
 import { formatAmount } from "@/lib/billing";
+import { socialMediaPayment } from "@/lib/social-media-terms";
 import { VizogenMark } from "@/components/brand/logo";
 import { NAP } from "@/lib/aeo";
 import { UpiPay } from "@/components/site/upi-pay";
@@ -37,15 +38,15 @@ export const Route = createFileRoute("/billing/$token")({
   component: BillingPage,
 });
 
-function Shell({ children, number }: { children: React.ReactNode; number?: string }) {
+function Shell({ children, number, issuer = "Vizogen" }: { children: React.ReactNode; number?: string; issuer?: string }) {
   return (
     <div className="min-h-screen bg-muted/30 py-6 sm:py-10">
       <article className="mx-auto w-full max-w-3xl px-3 sm:px-6">
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
-          <header className="gradient-brand flex items-center justify-between gap-3 px-5 py-5 text-white sm:px-8">
-            <div className="flex items-center gap-2.5">
-              <VizogenMark className="size-9" />
-              <span className="text-lg font-bold tracking-tight font-display">Vizogen</span>
+          <header className="gradient-brand flex flex-wrap items-center justify-between gap-3 px-5 py-5 text-primary-foreground sm:px-8">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <VizogenMark className="size-9 shrink-0" />
+              <span className="text-lg font-bold font-display">{issuer}</span>
             </div>
             {number ? <span className="font-mono text-sm opacity-95">{number}</span> : null}
           </header>
@@ -107,7 +108,7 @@ function BillingPage() {
   const d = q.data;
   if (!d || d.state === "invalid")
     return (
-      <Shell>
+      <Shell issuer={d.state === "open" ? d.doc.issuerName : d.issuerName}>
         <Message title="Link not valid" body="This billing link isn't valid. Please check the email we sent you, or contact us." />
       </Shell>
     );
@@ -136,7 +137,7 @@ function BillingPage() {
 
   if (d.state === "confirmed")
     return (
-      <Shell number={d.billingNumber}>
+      <Shell number={d.billingNumber} issuer={d.issuerName}>
         <Message title="This billing has already been confirmed" body={`Signed by ${d.signerName ?? "the client"}. You can download the signed copy below.`}>
           <DownloadBtn label="Download Signed PDF" />
         </Message>
@@ -145,7 +146,7 @@ function BillingPage() {
 
   if (d.state === "expired")
     return (
-      <Shell number={d.billingNumber}>
+      <Shell number={d.billingNumber} issuer={d.issuerName}>
         <Message title="This link has expired" body="Please contact us for a new one.">
           <Button asChild className="gradient-brand text-white">
             <a href={WHATSAPP} target="_blank" rel="noreferrer"><MessageCircle className="size-4" /> WhatsApp us</a>
@@ -158,8 +159,9 @@ function BillingPage() {
   const money = (n: number) => formatAmount(n, doc.currency);
 
   return (
-    <Shell number={doc.billingNumber}>
+    <Shell number={doc.billingNumber} issuer={doc.issuerName}>
       <h1 className="text-2xl font-bold tracking-tight text-foreground font-display">{doc.title}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Billed by {doc.issuerName}</p>
       <div className="mt-4 grid gap-4 rounded-xl bg-muted/50 p-4 text-sm sm:grid-cols-2">
         <div>
           <p className="text-xs uppercase tracking-wide text-muted-foreground">Billed to</p>
@@ -199,7 +201,12 @@ function BillingPage() {
         </table>
       </div>
 
-      {doc.terms ? (<section className="mt-5"><h2 className="text-sm font-semibold text-foreground">Payment terms</h2><p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{doc.terms}</p></section>) : null}
+      {doc.billingTermsType === "social_media" ? <section className="mt-5 border-l-2 border-primary pl-4 text-sm">
+        <h2 className="font-semibold text-foreground">50% advance payment</h2>
+        <p className="mt-1 text-muted-foreground">Advance: {money(socialMediaPayment(totals.total, doc.createdAt).advance)} · Due {new Date(socialMediaPayment(totals.total, doc.createdAt).dueAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+        <p className="mt-1 text-muted-foreground">Balance: {money(socialMediaPayment(totals.total, doc.createdAt).balance)}. Work starts only after the advance payment and required account access are received. Signing does not confirm payment.</p>
+      </section> : null}
+      {doc.terms ? (<section className="mt-5"><h2 className="text-sm font-semibold text-foreground">Terms &amp; Conditions</h2><p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{doc.terms}</p></section>) : null}
       {doc.notes ? (<section className="mt-4"><h2 className="text-sm font-semibold text-foreground">Notes</h2><p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{doc.notes}</p></section>) : null}
 
       {doc.currency === "INR" && totals.total > 0 ? <UpiPay amount={totals.total} billingNumber={doc.billingNumber} /> : null}
@@ -208,12 +215,12 @@ function BillingPage() {
         {download.busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} Download PDF
       </button>
 
-      <SignPanel token={token} defaultName={doc.clientName} onSigned={setDone} changesRequested={d.status === "changes_requested"} />
+      <SignPanel token={token} defaultName={doc.clientName} onSigned={setDone} changesRequested={d.status === "changes_requested"} socialMedia={doc.billingTermsType === "social_media"} />
     </Shell>
   );
 }
 
-function SignPanel({ token, defaultName, onSigned, changesRequested }: { token: string; defaultName: string; onSigned: (r: { emailed: boolean }) => void; changesRequested: boolean }) {
+function SignPanel({ token, defaultName, onSigned, changesRequested, socialMedia }: { token: string; defaultName: string; onSigned: (r: { emailed: boolean }) => void; changesRequested: boolean; socialMedia: boolean }) {
   const sign = useServerFn(signBilling);
   const askChanges = useServerFn(requestBillingChanges);
   const [open, setOpen] = useState(false);
@@ -390,8 +397,8 @@ function SignPanel({ token, defaultName, onSigned, changesRequested }: { token: 
                 <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-primary" />
                 <span>
                   I have read and agree to the{" "}
-                  <a href="/terms-and-conditions" target="_blank" rel="noreferrer" className="font-semibold text-primary underline">Terms &amp; Conditions</a>{" "}
-                  and accept this bill/proposal. All payments are non-refundable.
+                  <a href={socialMedia ? "/social-media-terms-and-conditions" : "/terms-and-conditions"} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">{socialMedia ? "Social Media Terms & Conditions" : "Terms & Conditions"}</a>{" "}
+                  and the terms listed in this bill/proposal, including its payment schedule.
                 </span>
               </label>
               {error ? <p className="text-sm text-destructive">{error}</p> : null}

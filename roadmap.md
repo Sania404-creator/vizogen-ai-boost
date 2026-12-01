@@ -1,1 +1,4 @@
 - [x] UPI payment QR (exact amount) on billing page, emails & PDF — UPI 9586387958@kotakbank
+- [ ] Add social media service terms and the 50% advance payment condition.
+- [ ] Support NG Marketing Solution as bill issuer and editable custom services throughout billing.
+- [ ] Verify saved billing details, customer page and PDF.

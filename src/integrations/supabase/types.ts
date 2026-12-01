@@ -395,6 +395,7 @@ export type Database = {
         Row: {
           accepted_at: string | null
           billing_number: string | null
+          billing_terms_type: string
           change_request: string | null
           change_requested_at: string | null
           client_company: string
@@ -412,6 +413,7 @@ export type Database = {
           id: string
           invoice_number: string | null
           invoice_sent_at: string | null
+          issuer_name: string
           kind: string
           lead_id: string
           notes: string
@@ -441,6 +443,7 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           billing_number?: string | null
+          billing_terms_type?: string
           change_request?: string | null
           change_requested_at?: string | null
           client_company?: string
@@ -458,6 +461,7 @@ export type Database = {
           id?: string
           invoice_number?: string | null
           invoice_sent_at?: string | null
+          issuer_name?: string
           kind?: string
           lead_id: string
           notes?: string
@@ -486,6 +490,7 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           billing_number?: string | null
+          billing_terms_type?: string
           change_request?: string | null
           change_requested_at?: string | null
           client_company?: string
@@ -503,6 +508,7 @@ export type Database = {
           id?: string
           invoice_number?: string | null
           invoice_sent_at?: string | null
+          issuer_name?: string
           kind?: string
           lead_id?: string
           notes?: string

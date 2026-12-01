@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - CRM sales reporting uses `getSalesDashboard` with IST date bounds from URL search parameters so metrics stay database-filtered, shareable, and consistent with Leads.
+- Billing issuer and terms type are stored per document, while shared social-media terms and payment helpers live in a client-safe module, so CRM, customer pages and PDFs stay consistent without changing historical documents.

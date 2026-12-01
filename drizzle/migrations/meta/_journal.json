@@ -43,6 +43,13 @@
       "when": 1795090881324,
       "tag": "0005_proposal_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796145250370,
+      "tag": "0006_billing_issuer_and_service_terms",
+      "breakpoints": true
     }
   ]
 }

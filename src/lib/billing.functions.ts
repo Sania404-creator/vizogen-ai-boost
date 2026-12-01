@@ -3,6 +3,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SITE_URL } from "@/lib/aeo";
+import { socialMediaPayment, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
 import {
   BILLING_LINK_DAYS,
   billingTotals,
@@ -17,9 +18,11 @@ const BUCKET = "billing-docs";
 const tokenSchema = z.string().trim().regex(/^[A-Za-z0-9_-]{20,80}$/);
 
 const COLS =
-  "id, lead_id, title, client_name, client_company, client_email, scope, deliverables, pricing, currency, notes, terms, valid_until, status, version, share_token, sent_at, viewed_at, created_at, expires_at, token_used_at, billing_number, signer_name, signer_designation, confirmed_at, signed_ip, document_hash, signed_pdf_path, change_request, change_requested_at";
+  "issuer_name, billing_terms_type, id, lead_id, title, client_name, client_company, client_email, scope, deliverables, pricing, currency, notes, terms, valid_until, status, version, share_token, sent_at, viewed_at, created_at, expires_at, token_used_at, billing_number, signer_name, signer_designation, confirmed_at, signed_ip, document_hash, signed_pdf_path, change_request, change_requested_at";
 
 type Row = {
+  issuer_name: BillingIssuer;
+  billing_terms_type: BillingTermsType;
   id: string;
   lead_id: string;
   title: string;
@@ -62,6 +65,8 @@ async function loadByToken(token: string) {
 }
 
 const toDoc = (r: Row) => ({
+  issuerName: r.issuer_name,
+  billingTermsType: r.billing_terms_type,
   billingNumber: r.billing_number ?? `VZ-${r.id.slice(0, 8).toUpperCase()}`,
   title: r.title,
   clientName: r.client_name,
@@ -104,8 +109,8 @@ export const getBilling = createServerFn({ method: "POST" })
     if (!r) return { state: "invalid" as const };
     const status = effectiveBillingStatus(r.status, r.expires_at);
     if (status === "confirmed" || status === "accepted")
-      return { state: "confirmed" as const, billingNumber: toDoc(r).billingNumber, signerName: r.signer_name, confirmedAt: r.confirmed_at };
-    if (status === "expired") return { state: "expired" as const, billingNumber: toDoc(r).billingNumber };
+      return { state: "confirmed" as const, issuerName: r.issuer_name, billingNumber: toDoc(r).billingNumber, signerName: r.signer_name, confirmedAt: r.confirmed_at };
+    if (status === "expired") return { state: "expired" as const, issuerName: r.issuer_name, billingNumber: toDoc(r).billingNumber };
 
     if (r.status === "sent") {
       const db = await admin();
@@ -248,7 +253,12 @@ export const signBilling = createServerFn({ method: "POST" })
       const emailed = await sendGmail(
         r.client_email,
         `Confirmed: Billing ${doc.billingNumber} signed successfully`,
-        m.buildBillingConfirmedClientEmail({ clientName: r.client_name, billingNumber: doc.billingNumber, total }),
+        m.buildBillingConfirmedClientEmail({ clientName: r.client_name, billingNumber: doc.billingNumber, total, issuerName: r.issuer_name,
+          ...(r.billing_terms_type === "social_media" ? {
+            advance: formatAmount(socialMediaPayment(totals.total, r.created_at).advance, r.currency),
+            advanceDue: new Date(socialMediaPayment(totals.total, r.created_at).dueAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
+          } : {}),
+        }),
         attachment,
       ).catch(() => false);
       const adminHtml = m.buildBillingConfirmedAdminEmail({
