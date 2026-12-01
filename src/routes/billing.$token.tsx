@@ -108,7 +108,7 @@ function BillingPage() {
   const d = q.data;
   if (!d || d.state === "invalid")
     return (
-      <Shell issuer={d.state === "open" ? d.doc.issuerName : d.issuerName}>
+      <Shell>
         <Message title="Link not valid" body="This billing link isn't valid. Please check the email we sent you, or contact us." />
       </Shell>
     );
@@ -121,7 +121,7 @@ function BillingPage() {
 
   if (done)
     return (
-      <Shell>
+      <Shell issuer={d.state === "open" ? d.doc.issuerName : d.issuerName}>
         <div className="py-6 text-center">
           <motion.div initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} className="mx-auto grid size-20 place-items-center rounded-full bg-primary/10">
             <CheckCircle2 className="size-12 text-primary" />
