@@ -1,3 +1,5 @@
+import { UPI_ID } from "./billing";
+
 const BRAND = "#2F80FF";
 
 const wrap = (inner: string, issuer = "Vizogen") => `
@@ -143,7 +145,7 @@ export function buildBillingSentEmail(input: {
       <a href="${input.link}#changes" style="display:inline-block;border:2px solid ${BRAND};color:${BRAND};text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:700">Request Changes</a>
     </p>
     <div style="margin:18px 0 0;padding:14px;border-radius:12px;background:#f6f7fb;font-size:14px">
-      <b>Pay via UPI</b><br/>UPI ID: <b>9586387958@kotakbank</b><br/>Amount: <b>${esc(input.total)}</b><br/>
+      <b>Pay via UPI</b><br/>UPI ID: <b>${esc(UPI_ID)}</b><br/>Amount: <b>${esc(input.total)}</b><br/>
       <span style="color:#8a8f9c;font-size:12px">Or scan the UPI QR in the attached PDF / on the billing page.</span>
     </div>
     <p style="margin:16px 0 0;font-size:13px;color:#8a8f9c">The billing PDF is attached.</p>
@@ -157,7 +159,7 @@ export function buildBillingConfirmedClientEmail(input: { clientName: string; bi
     <p style="margin:0;color:#4a4f5c">Your signed copy is attached. Our team will contact you shortly about next steps.</p>
     ${input.advance ? `<p style="margin:14px 0;color:#4a4f5c"><b>50% advance: ${esc(input.advance)}</b>, due ${esc(input.advanceDue ?? "as agreed")}. Work starts after payment is received. Your signature is not a payment receipt.</p>` : ""}
     <div style="margin:18px 0 0;padding:14px;border-radius:12px;background:#f6f7fb;font-size:14px">
-      <b>Pay via UPI</b><br/>UPI ID: <b>9586387958@kotakbank</b><br/>Amount: <b>${esc(input.total)}</b><br/>
+      <b>Pay via UPI</b><br/>UPI ID: <b>${esc(UPI_ID)}</b><br/>Amount: <b>${esc(input.total)}</b><br/>
       <span style="color:#8a8f9c;font-size:12px">Or scan the UPI QR in the attached PDF / on the billing page.</span>
     </div>
   `, esc(input.issuerName ?? "Vizogen"));

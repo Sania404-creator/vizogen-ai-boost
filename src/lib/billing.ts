@@ -40,7 +40,7 @@ export function istDateTime(iso: string) {
   return new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST";
 }
 
-export const UPI_ID = "9586387958@kotakbank";
+export const UPI_ID = "ngmarketingsolution@idfcbank";
 export const UPI_PAYEE = "Vizogen";
 
 /** UPI deep link for the exact bill amount (INR only). */
