@@ -11,4 +11,4 @@
 
 - CRM sales reporting uses `getSalesDashboard` with IST date bounds from URL search parameters so metrics stay database-filtered, shareable, and consistent with Leads.
 - Billing issuer and terms type are stored per document, while shared social-media terms and payment helpers live in a client-safe module, so CRM, customer pages and PDFs stay consistent without changing historical documents.
-- CRM billing emails, payment links and PDF QR codes use the shared billing payment account constant to prevent recipient mismatches.
+- CRM billing emails, payment links, PDF QR codes and API purchases use the shared billing payment account constant to prevent recipient mismatches; API buttons and browser-generated QR codes use the same exact-amount payment link.

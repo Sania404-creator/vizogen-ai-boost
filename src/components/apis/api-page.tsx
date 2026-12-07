@@ -4,6 +4,7 @@ import { Navbar } from "@/components/landing/navbar";
 import { Footer } from "@/components/landing/footer";
 import { Button } from "@/components/ui/button";
 import { API_PRODUCTS, UPI_ID, priceForWeek, upiLink, type ApiProduct } from "./config";
+import { PaymentQr } from "./payment-qr";
 
 function usePrice(slug: string, fixed?: number) {
   const [price, setPrice] = useState<number | null>(null);
@@ -26,12 +27,13 @@ export function ApiCard({ p, detail }: { p: ApiProduct; detail?: boolean }) {
       <ul className="space-y-1 text-sm text-foreground">{p.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
       <p className="text-4xl font-extrabold text-foreground">{price ? `₹${price.toLocaleString("en-IN")}` : "—"}</p>
       <div className="flex flex-wrap gap-2">
-        <Button asChild disabled={!price} className={p.green ? "bg-primary text-primary-foreground" : undefined}>
-          <a href={price ? upiLink(price, `${p.name} - Vizogen`) : "#"}>Buy Now — Paytm / GPay / PhonePe</a>
-        </Button>
+        {price ? <Button asChild className="h-auto min-h-9 whitespace-normal text-center">
+          <a href={upiLink(price, `${p.name} - Vizogen`)}>Buy Now — Paytm / GPay / PhonePe</a>
+        </Button> : <Button disabled>Loading price…</Button>}
         {!detail && <Button variant="outline" asChild><Link to={`/apis/${p.slug}` as "/apis/whatsapp-api"}>Details</Link></Button>}
       </div>
-      <p className="text-xs text-muted-foreground">UPI ID: {UPI_ID} — phone par Buy Now dabane se UPI app isi amount ke saath khulega.</p>
+      <p className="break-all text-xs text-muted-foreground">UPI ID: {UPI_ID}</p>
+      {price ? <PaymentQr link={upiLink(price, `${p.name} - Vizogen`)} amount={price} product={p.name} /> : null}
     </div>
   );
 }

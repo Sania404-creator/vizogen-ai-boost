@@ -2,3 +2,4 @@
 - [x] Add social media service terms and the 50% advance payment condition.
 - [x] Support NG Marketing Solution as bill issuer and editable custom services throughout billing.
 - [ ] Verify saved billing details, customer page and PDF.
+- [x] Update API payment account and verify exact-amount QR codes on all API pages.

@@ -1,4 +1,5 @@
-export const UPI_ID = "9586387958@ptaxis";
+import { UPI_ID } from "@/lib/billing";
+export { UPI_ID };
 export const PRICE_CYCLE = [6734, 8536, 8943, 9456, 6201];
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -13,8 +14,9 @@ export const API_PRODUCTS: ApiProduct[] = [
 /** First visit = 6734; price changes every 7 days through PRICE_CYCLE. */
 export function priceForWeek(firstSeen: number, now: number) {
   const idx = Math.max(0, Math.floor((now - firstSeen) / WEEK)) % PRICE_CYCLE.length;
-  return PRICE_CYCLE[idx]!;
+  return PRICE_CYCLE[idx] ?? 6734;
 }
 export function upiLink(amount: number, note: string) {
-  return `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent("Vizogen")}&am=${amount}.00&cu=INR&tn=${encodeURIComponent(note)}`;
+  const params = new URLSearchParams({ pa: UPI_ID, pn: "NG Marketing Solution", am: amount.toFixed(2), cu: "INR", tn: note });
+  return `upi://pay?${params.toString()}`;
 }
