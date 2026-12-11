@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/accordion";
 import { Reveal, SectionHeading } from "./reveal";
 import { RazorpayPaymentButton } from "./razorpay-payment-button";
-import { starterCheckoutButton } from "./pricing-payment";
+import { STARTER_PAYMENT_BUTTON_ID, starterCheckoutButton } from "./pricing-payment";
 import {
   formatInr,
   oneTimeServices,
@@ -144,7 +144,7 @@ export function OneTimeServices() {
 export function SubscriptionPlans({
   plans = defaultPlans,
   showFaqs = true,
-  starterPaymentButtonId,
+  starterPaymentButtonId = STARTER_PAYMENT_BUTTON_ID,
 }: {
   plans?: Plan[];
   showFaqs?: boolean;
@@ -259,9 +259,9 @@ export function SubscriptionPlans({
                 <Button
                   size="lg"
                   onClick={() => setPendingPlan(plan.name)}
-                  variant={plan.popular ? "default" : "outline"}
+                  variant={plan.popular || plan.name === "Starter" ? "default" : "outline"}
                   className={`mt-8 w-full rounded-full ${
-                    plan.popular ? "gradient-brand shadow-soft hover:opacity-95" : ""
+                    plan.popular || plan.name === "Starter" ? "gradient-brand shadow-soft hover:opacity-95" : ""
                   }`}
                 >
                   {plan.cta}

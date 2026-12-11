@@ -28,8 +28,8 @@ export function RazorpayPaymentButton({ paymentButtonId }: { paymentButtonId: st
   }, [paymentButtonId, attempt]);
 
   return (
-    <div className="space-y-3">
-      <form ref={formRef} aria-label="Starter plan Razorpay payment" onSubmit={(event) => event.preventDefault()} />
+    <div className="w-full min-w-0 space-y-3">
+      <form className="starter-payment-form" ref={formRef} aria-label="Starter plan Razorpay payment" onSubmit={(event) => event.preventDefault()} />
       {status === "loading" ? <p role="status" className="text-sm text-muted-foreground">Loading secure payment…</p> : null}
       {status === "error" ? (
         <div className="space-y-2">

@@ -23,7 +23,7 @@ export const plans: Plan[] = [
     inrYearly: 14999,
     inrQuarterly: 3999,
     usdYearly: 181,
-    cta: "Start Free Trial",
+    cta: "Buy Now",
     features: [
       f("Magic QR – (Feedback Collection QR)"),
       f("GMB AI Agent"),

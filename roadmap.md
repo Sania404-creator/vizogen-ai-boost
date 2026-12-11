@@ -5,3 +5,4 @@
 - [x] Update API payment account and verify exact-amount QR codes on all API pages.
 - [x] Change /pricing Starter to Buy Now and verify the supplied yearly Razorpay button after terms acceptance.
 - [ ] Enable Quarterly Starter checkout — waiting for the ₹3,999 Razorpay payment button code.
+- [ ] Highlight Starter Buy Now across pricing sections and fit the hosted payment button within the payment dialog.
