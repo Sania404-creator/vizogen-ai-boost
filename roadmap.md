@@ -3,3 +3,5 @@
 - [x] Support NG Marketing Solution as bill issuer and editable custom services throughout billing.
 - [ ] Verify saved billing details, customer page and PDF.
 - [x] Update API payment account and verify exact-amount QR codes on all API pages.
+- [x] Change /pricing Starter to Buy Now and verify the supplied yearly Razorpay button after terms acceptance.
+- [ ] Enable Quarterly Starter checkout — waiting for the ₹3,999 Razorpay payment button code.

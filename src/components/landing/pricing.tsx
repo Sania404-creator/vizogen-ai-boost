@@ -20,6 +20,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Reveal, SectionHeading } from "./reveal";
+import { RazorpayPaymentButton } from "./razorpay-payment-button";
+import { starterCheckoutButton } from "./pricing-payment";
 import {
   formatInr,
   oneTimeServices,
@@ -142,15 +144,18 @@ export function OneTimeServices() {
 export function SubscriptionPlans({
   plans = defaultPlans,
   showFaqs = true,
+  starterPaymentButtonId,
 }: {
   plans?: Plan[];
   showFaqs?: boolean;
+  starterPaymentButtonId?: string;
 }) {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("yearly");
   const [currency, setCurrency] = useState<Currency>("INR");
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const period = billingCycle === "yearly" ? "/year" : "/quarter";
+  const checkoutButtonId = starterPaymentButtonId ? starterCheckoutButton(billingCycle, starterPaymentButtonId) : null;
 
 
   return (
@@ -312,7 +317,14 @@ export function SubscriptionPlans({
           </label>
 
           <DialogFooter>
-            {agreed ? (
+            {pendingPlan === "Starter" && starterPaymentButtonId && !checkoutButtonId ? (
+              <p role="status" className="text-sm text-muted-foreground">Quarterly checkout is not available yet. Please select Yearly billing.</p>
+            ) : agreed && pendingPlan === "Starter" && checkoutButtonId ? (
+              <div className="w-full space-y-3">
+                <p className="text-sm text-muted-foreground">Please verify the amount and plan details in Razorpay before paying.</p>
+                <RazorpayPaymentButton paymentButtonId={checkoutButtonId} />
+              </div>
+            ) : agreed ? (
               <Button asChild size="lg" className="w-full rounded-full gradient-brand">
                 <a href="https://login.vizogen.in/sign-in">Continue</a>
               </Button>
@@ -350,10 +362,10 @@ export function PricingFaqs() {
   );
 }
 
-export function Pricing({ plans = defaultPlans }: { plans?: Plan[] }) {
+export function Pricing({ plans = defaultPlans, starterPaymentButtonId }: { plans?: Plan[]; starterPaymentButtonId?: string }) {
   return (
     <>
-      <SubscriptionPlans plans={plans} showFaqs={false} />
+      <SubscriptionPlans plans={plans} showFaqs={false} {...(starterPaymentButtonId ? { starterPaymentButtonId } : {})} />
       <OneTimeServices />
       <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-24 lg:px-8">
         <PricingFaqs />
