@@ -56,7 +56,7 @@ const socials = [
   { icon: Youtube, label: "YouTube" },
 ];
 
-export function Footer() {
+export function Footer({ backedBy }: { backedBy?: string }) {
   return (
     <footer className="relative bg-navy pt-16 text-navy-foreground">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -153,10 +153,24 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 border-t border-navy-foreground/10 py-6 text-center text-xs text-navy-foreground/55">
-          © {new Date().getFullYear()} Vizogen.in, operated by NG Marketing Solution. All rights
-          reserved.
-        </div>
+        {backedBy ? (
+          <div className="mt-14 border-t border-navy-foreground/10 py-6 text-center text-xs text-navy-foreground/55 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-2">
+            <p>© {new Date().getFullYear()} Vizogen.in. All rights reserved.</p>
+            <span className="hidden sm:inline">·</span>
+            <p className="mt-1 sm:mt-0">
+              Operated by <span className="font-semibold text-navy-foreground/80">NG Marketing Solution</span>
+            </p>
+            <span className="hidden sm:inline">·</span>
+            <p className="mt-1 sm:mt-0">
+              Backed by <span className="font-semibold text-navy-foreground/80">{backedBy}</span>
+            </p>
+          </div>
+        ) : (
+          <div className="mt-14 border-t border-navy-foreground/10 py-6 text-center text-xs text-navy-foreground/55">
+            © {new Date().getFullYear()} Vizogen.in, operated by NG Marketing Solution. All rights
+            reserved.
+          </div>
+        )}
       </div>
 
       <a

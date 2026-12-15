@@ -6,3 +6,4 @@
 - [x] Change /pricing Starter to Buy Now and verify the supplied yearly Razorpay button after terms acceptance.
 - [ ] Enable Quarterly Starter checkout — waiting for the ₹3,999 Razorpay payment button code.
 - [ ] Highlight Starter Buy Now across pricing sections and fit the hosted payment button within the payment dialog.
+- [x] WhatsApp CRM + WhatsApp API footers: copyright, "Operated by NG Marketing Solution" and "Backed by Aisensy" on separate lines in mobile view.

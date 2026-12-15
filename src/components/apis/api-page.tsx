@@ -46,7 +46,7 @@ export function ApiShell({ title, children, green }: { title: string; children: 
         <h1 className="text-4xl font-bold text-foreground mb-8">{title}</h1>
         {children}
       </main>
-      <Footer />
+      <Footer {...(green ? { backedBy: "Aisensy" } : {})} />
     </div>
   );
 }

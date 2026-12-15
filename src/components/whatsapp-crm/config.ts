@@ -253,6 +253,7 @@ export const WA = {
     ],
     copyright: "© 2026 Vizogen.ai. All rights reserved.",
     poweredBy: "NG Marketing Solution",
+    backedBy: "Aisensy",
     address: "Tower-B, RK ICONIC, 923, 150 Feet Ring Rd, nr. Ayodhya Chowk, Sheetal Park, Puneet Nagar, Bajrang Wadi, Rajkot, Gujarat 360006",
   },
 } as const;
