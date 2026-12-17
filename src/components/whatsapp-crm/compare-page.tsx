@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { WA } from "./config";
-import { Nav, Footer, DemoModal, Fade, Pill, BillingToggle, RollingPrice, MetaCharges, yearlySaving, btnPrimary, btnSecondary, ext } from "./kit";
+import { Nav, Footer, DemoModal, openDemo, Fade, Pill, BillingToggle, RollingPrice, MetaCharges, yearlySaving, btnPrimary, btnSecondary } from "./kit";
 import { WelcomePopup } from "./demos";
 
 type Cell = string | boolean;
@@ -45,7 +45,7 @@ export function ComparePage() {
                     <p className="font-bold text-foreground">{p.name}</p>
                     <p className="mt-1"><RollingPrice value={price(p)} className="text-2xl font-extrabold text-foreground" /><span className="text-xs text-muted-foreground">/mo</span></p>
                     <p className="text-[11px] text-muted-foreground">{yearly ? `billed ₹${p.yearly.toLocaleString("en-IN")}/yr · save ${yearlySaving(p).percent}%` : "billed monthly"}</p>
-                    <a href={WA.app.dashboard} {...ext} className={(pop ? btnPrimary : btnSecondary) + " mt-3 w-full py-2 text-xs"}>Start Free Demo</a>
+                    <button type="button" onClick={openDemo} className={(pop ? btnPrimary : btnSecondary) + " mt-3 w-full py-2 text-xs"}>Start Free Demo</button>
                   </div>
                 );
               })}
@@ -91,7 +91,7 @@ export function ComparePage() {
                   <ul className="mt-2 divide-y divide-border">{g.rows.map((r) => <li key={r.f} className="flex items-center justify-between gap-3 py-2.5 text-sm"><span className="text-foreground">{r.f}</span><span className="shrink-0 text-right"><CellView v={r.v[tab] ?? false} /></span></li>)}</ul>
                 </div>
               ))}
-              <a href={WA.app.dashboard} {...ext} className={btnPrimary + " mt-6 w-full"}>Start Free Demo</a>
+              <button type="button" onClick={openDemo} className={btnPrimary + " mt-6 w-full"}>Start Free Demo</button>
             </motion.div>
           </AnimatePresence>
         </section>
@@ -114,7 +114,7 @@ export function ComparePage() {
           <Fade dir="scale" className="mx-auto max-w-5xl rounded-3xl gradient-wa px-6 py-14 text-center">
             <h2 className="text-3xl font-extrabold text-primary-foreground md:text-4xl">Start your free demo</h2>
             <p className="mt-3 text-primary-foreground/90">Go live on the Official WhatsApp API in about 30 minutes.</p>
-            <a href={WA.app.dashboard} {...ext} className="mt-7 inline-flex rounded-xl bg-background px-7 py-3.5 font-semibold text-primary">Start Free Demo</a>
+            <button type="button" onClick={openDemo} className="mt-7 inline-flex rounded-xl bg-background px-7 py-3.5 font-semibold text-primary">Start Free Demo</button>
           </Fade>
         </section>
       </main>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, X, Plus, ShieldCheck, Zap, Ban, PhoneCall, Volume2, Play, BadgeCheck, Star } from "lucide-react";
 import { WA } from "./config";
-import { DemoModal, Fade, CountUp, Heading, Marquee, Pill, ReviewCard, StarsFill, BrandLogo, btnPrimary, btnSecondary, card, ext } from "./kit";
+import { DemoModal, openDemo, Fade, CountUp, Heading, Marquee, Pill, ReviewCard, StarsFill, BrandLogo, btnPrimary, btnSecondary, card } from "./kit";
 import { CountdownTimer, hasRealDeadline, DemoPlayer, TemplateCarousel, TryItDemo, VideoBlock, WelcomePopup, ToastProof } from "./demos";
 import logo from "@/assets/vizogen-ai-logo.png.asset.json";
 import heroWoman from "@/assets/wa-hero-woman.png";
@@ -35,7 +35,7 @@ const faqs = [
 ];
 
 function Cta({ label = `Start Free Demo · ${inr(plan.monthly)}/mo`, className = "" }: { label?: string; className?: string }) {
-  return <a href={WA.app.dashboard} {...ext} className={btnPrimary + " px-7 py-3.5 text-base " + className}>{label}</a>;
+  return <button type="button" onClick={openDemo} className={btnPrimary + " px-7 py-3.5 text-base " + className}>{label}</button>;
 }
 
 function Float({ children, className, d = 5, delay = 0 }: { children: React.ReactNode; className: string; d?: number; delay?: number }) {
@@ -61,7 +61,7 @@ export function IndiaGrowthPage() {
       <header className="border-b border-border bg-background/80 backdrop-blur">
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6" aria-label="Main">
           <a href="/whatsapp-crm" aria-label="Vizogen.ai home"><img src={logo.url} alt="Vizogen.ai" className="h-8 w-auto" width={132} height={30} /></a>
-          <a href={WA.app.dashboard} {...ext} className={btnPrimary + " py-2.5"}>Start Free Demo</a>
+          <button type="button" onClick={openDemo} className={btnPrimary + " py-2.5"}>Start Free Demo</button>
         </nav>
       </header>
 
@@ -141,7 +141,7 @@ export function IndiaGrowthPage() {
               <div className="grid grid-cols-3 bg-muted text-sm font-bold text-foreground"><span className="p-4" /><span className="p-4">Free WhatsApp App</span><span className="bg-secondary p-4 text-primary">Vizogen WhatsApp API</span></div>
               {vsRows.map(([f, a, b]) => <div key={f} className="grid grid-cols-3 border-t border-border text-sm"><span className="p-4 font-semibold text-foreground">{f}</span><span className="flex gap-2 p-4 text-muted-foreground"><X className="mt-0.5 size-4 shrink-0 text-destructive" />{a}</span><span className="flex gap-2 bg-secondary/50 p-4 text-foreground"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{b}</span></div>)}
             </Fade>
-            <Fade className="mt-6 flex flex-col items-center justify-between gap-4 rounded-3xl gradient-wa p-6 text-primary-foreground sm:flex-row"><p className="text-lg font-bold">Stop risking your number. Switch to the official API.</p><a href={WA.app.dashboard} {...ext} className="rounded-xl bg-background px-6 py-3 font-semibold text-primary">Start Free Demo</a></Fade>
+            <Fade className="mt-6 flex flex-col items-center justify-between gap-4 rounded-3xl gradient-wa p-6 text-primary-foreground sm:flex-row"><p className="text-lg font-bold">Stop risking your number. Switch to the official API.</p><button type="button" onClick={openDemo} className="rounded-xl bg-background px-6 py-3 font-semibold text-primary">Start Free Demo</button></Fade>
           </div>
         </section>
 
@@ -237,7 +237,7 @@ export function IndiaGrowthPage() {
             <p className="mt-4 text-lg font-semibold">{plan.name} plan · {inr(youPay)}/mo</p>
             {timer && <div className="mt-5 flex justify-center"><CountdownTimer /></div>}
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <a href={WA.app.dashboard} {...ext} className="inline-flex items-center justify-center rounded-xl bg-background px-7 py-3.5 font-semibold text-primary">Start Free Demo</a>
+              <button type="button" onClick={openDemo} className="inline-flex items-center justify-center rounded-xl bg-background px-7 py-3.5 font-semibold text-primary">Start Free Demo</button>
               <button onClick={() => setDemo(true)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary-foreground/60 px-7 py-3.5 font-semibold"><Play className="size-4" />Join Live Demo</button>
             </div>
           </Fade>

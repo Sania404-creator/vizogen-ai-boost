@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion, useScroll, useSpring, AnimatePresence, animate } from "motion/react";
 import * as Icons from "lucide-react";
 import { Sparkles, Check, ChevronDown, Menu, Star, X, Plus, ShieldCheck, Zap, TrendingUp, BadgeCheck, MessageCircle, Instagram, Users, Play, ArrowRight } from "lucide-react";
@@ -11,6 +11,7 @@ import heroWoman from "@/assets/wa-hero-woman.png";
 import armchair from "@/assets/wa-armchair.jpg";
 import { createDemoLead } from "@/lib/bookings.functions";
 import { setOverlayOpen } from "@/lib/site-contact";
+import { DemoScheduler } from "@/components/site/demo-scheduler";
 
 export const ext = { target: "_blank", rel: "noopener" } as const;
 
@@ -154,7 +155,7 @@ export function Nav({ onDemo, base = "" }: { onDemo: () => void; base?: string }
         </ul>
         <div className="hidden items-center gap-4 lg:flex">
           <a href={WA.app.dashboard} {...ext} className="text-sm font-semibold text-foreground hover:text-primary">Login</a>
-          <a href={WA.app.dashboard} {...ext} className={btnPrimary + " py-2.5"}>Start Free Demo</a>
+          <button type="button" onClick={openDemo} className={btnPrimary + " py-2.5"}>Start Free Demo</button>
         </div>
         <button className="rounded-lg p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="size-6" /></button>
       </nav>
@@ -183,7 +184,7 @@ export function Nav({ onDemo, base = "" }: { onDemo: () => void; base?: string }
               </ul>
               <div className="mt-auto grid gap-3">
                 <a href={WA.app.dashboard} {...ext} onClick={() => setOpen(false)} className={btnSecondary + " w-full"}>Login</a>
-                <a href={WA.app.dashboard} {...ext} onClick={() => setOpen(false)} className={btnPrimary + " w-full"}>Start Free Demo</a>
+                <button type="button" onClick={() => { setOpen(false); openDemo(); }} className={btnPrimary + " w-full"}>Start Free Demo</button>
               </div>
             </motion.div>
           </>
@@ -194,47 +195,17 @@ export function Nav({ onDemo, base = "" }: { onDemo: () => void; base?: string }
 }
 
 /* ---------------- Demo booking modal ---------------- */
+/** Opens the green demo scheduler from any Free Demo button on the WhatsApp pages. */
+const DEMO_EVENT = "wa:open-demo";
+export function openDemo() { window.dispatchEvent(new Event(DEMO_EVENT)); }
+
 export function DemoModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  useEffect(() => { setOverlayOpen(open); if (open) setDone(false); return () => setOverlayOpen(false); }, [open]);
-  useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open, onClose]);
-  if (!open) return null;
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setBusy(true);
-    try {
-      await submitLead("demo", { name: String(f.get("name")), phone: String(f.get("phone")), preferredTime: String(f.get("time")), businessType: "Live demo" });
-      setDone(true);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-    } finally { setBusy(false); }
-  }
-  return (
-    <div className="theme-wa fixed inset-0 z-[100] grid place-items-center bg-foreground/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="demo-title" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-card p-6 shadow-2xl md:p-8" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-5 flex items-start justify-between">
-          <div><h2 id="demo-title" className="text-2xl font-bold text-foreground">Join a Live Demo</h2><p className="mt-1 text-sm text-muted-foreground">See Vizogen.ai live in 20 minutes.</p></div>
-          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-muted-foreground hover:text-foreground"><X className="size-5" /></button>
-        </div>
-        {done ? (
-          <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="py-6 text-center">
-            <span className="mx-auto grid size-14 place-items-center rounded-full gradient-wa"><Check className="size-7 text-primary-foreground" /></span>
-            <p className="mt-4 font-bold text-foreground">You're booked in!</p><p className="mt-1 text-sm text-muted-foreground">We'll confirm your slot on WhatsApp shortly.</p>
-          </motion.div>
-        ) : (
-          <form onSubmit={submit} className="grid gap-3">
-            <input name="name" required minLength={2} placeholder="Your name" aria-label="Name" className={field} />
-            <PhoneInput />
-            <select name="time" required aria-label="Preferred time" className={field} defaultValue=""><option value="" disabled>Preferred time</option>{["Morning (10am – 1pm)", "Afternoon (1pm – 4pm)", "Evening (4pm – 7pm)"].map((t) => <option key={t}>{t}</option>)}</select>
-            <button disabled={busy} className={btnPrimary + " mt-2 disabled:opacity-60"}>{busy ? "Sending…" : "Book my demo"}</button>
-          </form>
-        )}
-        {WA.calendlyUrl && <iframe title="Book on Calendly" src={WA.calendlyUrl} className="mt-5 h-[520px] w-full rounded-2xl border border-border" loading="lazy" />}
-      </div>
-    </div>
-  );
+  const [requested, setRequested] = useState(false);
+  useEffect(() => { const on = () => setRequested(true); window.addEventListener(DEMO_EVENT, on); return () => window.removeEventListener(DEMO_EVENT, on); }, []);
+  const shown = open || requested;
+  const close = useCallback(() => { setRequested(false); onClose(); }, [onClose]);
+  useEffect(() => { setOverlayOpen(shown); return () => setOverlayOpen(false); }, [shown]);
+  return <DemoScheduler product="whatsapp" open={shown} onClose={close} />;
 }
 
 export const field = "w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/30";
@@ -260,7 +231,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <address className="mt-3 max-w-xs text-sm not-italic text-muted-foreground">{WA.footer.address}</address>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={WA.app.dashboard} {...ext} className={btnSecondary + " py-2"}>Login</a>
-            <a href={WA.app.dashboard} {...ext} className={btnPrimary + " py-2"}>Start Free Demo</a>
+            <button type="button" onClick={openDemo} className={btnPrimary + " py-2"}>Start Free Demo</button>
           </div>
         </div>
         {WA.footer.columns.map((c) => (

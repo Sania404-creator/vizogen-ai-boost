@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Check, CheckCheck, Pause, Play, X, Sparkles, MousePointer2, Upload, Send, Bot, BadgeCheck, ChevronLeft, ChevronRight, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { WA } from "./config";
-import { btnPrimary, btnSecondary, ext, field, PhoneInput, submitLead, Fade, Heading } from "./kit";
+import { btnPrimary, btnSecondary, ext, field, openDemo, PhoneInput, submitLead, Fade, Heading } from "./kit";
 import mark from "@/assets/vizogen-ai-v-logo.png.asset.json";
 
 /* ---------- helpers ---------- */
@@ -306,7 +306,7 @@ export function TryItDemo() {
           </motion.div>
         ))}
         <AnimatePresence>{step >= 5 && (
-          <motion.a initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} href={WA.app.dashboard} {...ext} className={btnPrimary + " w-full"}>Get this live in 30 minutes → Start Free Demo</motion.a>
+          <motion.button type="button" onClick={openDemo} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className={btnPrimary + " w-full"}>Get this live in 30 minutes → Start Free Demo</motion.button>
         )}</AnimatePresence>
       </div>
     </div>
@@ -322,7 +322,7 @@ export function DemoSection({ onDemo }: { onDemo: () => void }) {
         <Fade><DemoPlayer /></Fade>
         <Fade><TryItDemo /></Fade>
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
-          <a href={WA.app.dashboard} {...ext} className={btnPrimary}>Start Free Demo</a>
+          <button type="button" onClick={openDemo} className={btnPrimary}>Start Free Demo</button>
           <button onClick={onDemo} className={btnSecondary}>Join Live Demo</button>
         </div>
         <VideoBlock />
@@ -412,7 +412,6 @@ export function WelcomePopup({ onDemo }: { onDemo: () => void }) {
     try {
       await submitLead("lead", { name: String(f.get("name")), phone: String(f.get("phone")), businessType: String(f.get("type")) });
       setDone(true);
-      window.open(WA.app.dashboard, "_blank", "noopener");
     } catch (err) { toast.error(err instanceof Error ? err.message : "Something went wrong."); } finally { setBusy(false); }
   }
   const w = WA.welcome;

@@ -75,7 +75,7 @@ function prettyDate(date: Date) {
   });
 }
 
-function googleCalendarLink(slotDate: string, slotTime: string) {
+function googleCalendarLink(slotDate: string, slotTime: string, wa: boolean) {
   const [hourRaw, rest] = slotTime.split(":");
   const minutes = rest?.slice(0, 2) ?? "00";
   const isPm = slotTime.toUpperCase().includes("PM");
@@ -88,14 +88,28 @@ function googleCalendarLink(slotDate: string, slotTime: string) {
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: "Vizogen Demo Call (30 min)",
-    details: "Your Vizogen demo call — we'll review your Google Business Profile live.",
+    text: wa ? "Vizogen WhatsApp Marketing Demo (30 min)" : "Vizogen Demo Call (30 min)",
+    details: wa
+      ? "Your Vizogen WhatsApp Marketing demo — broadcasts, chatbots and the shared inbox, live."
+      : "Your Vizogen demo call — we'll review your Google Business Profile live.",
     dates: `${fmt(start)}/${fmt(end)}`,
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function DemoScheduler({
+  open,
+  onClose,
+  product = "gmb",
+}: {
+  open: boolean;
+  onClose: () => void;
+  product?: "gmb" | "whatsapp";
+}) {
+  const wa = product === "whatsapp";
+  const grad = wa ? "gradient-wa" : "gradient-brand";
+  const glow = wa ? "shadow-lg" : "shadow-glow";
+  const title = wa ? "Book your WhatsApp Marketing demo" : "Book your Vizogen demo";
   const [step, setStep] = useState<1 | 2>(1);
   const [day, setDay] = useState<Date | undefined>(undefined);
   const [time, setTime] = useState<string | null>(null);
@@ -154,6 +168,7 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
           note: parsed.data.note ?? "",
           slotDate: toISO(day),
           slotTime: time,
+          product,
         },
       });
       setDone({ slotLabel: result.slotLabel });
@@ -168,7 +183,7 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <AnimatePresence>
       {open ? (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center sm:p-4">
+        <div className={cn("fixed inset-0 flex items-center justify-center sm:p-4", wa ? "z-[110]" : "z-[90]")}>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -179,12 +194,12 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Book a Vizogen demo"
+            aria-label={title}
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-full w-full max-w-3xl flex-col overflow-hidden bg-card shadow-glow sm:h-auto sm:max-h-[90vh] sm:rounded-3xl sm:border sm:border-border"
+            className={cn("relative z-10 flex h-full w-full max-w-3xl flex-col overflow-hidden bg-card sm:h-auto sm:max-h-[90vh] sm:rounded-3xl sm:border sm:border-border", wa ? "theme-wa shadow-2xl" : "shadow-glow")}
           >
             <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-7">
               <div className="flex items-start gap-3">
@@ -207,7 +222,7 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
                         : "Step 2 of 2 · Your details"}
                   </p>
                   <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground">
-                    Book your Vizogen demo
+                    {title}
                   </h2>
                   {step === 2 && !done && day && time ? (
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -233,7 +248,7 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ type: "spring", stiffness: 220, damping: 16 }}
-                    className="mx-auto grid size-16 place-items-center rounded-full gradient-brand text-white shadow-glow"
+                    className={cn("mx-auto grid size-16 place-items-center rounded-full text-white", grad, glow)}
                   >
                     <CheckCircle2 className="size-8" />
                   </motion.div>
@@ -245,7 +260,7 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
                   <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                     <Button asChild variant="outline" className="rounded-full px-6">
                       <a
-                        href={googleCalendarLink(day ? toISO(day) : "", time ?? "")}
+                        href={googleCalendarLink(day ? toISO(day) : "", time ?? "", wa)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -293,8 +308,8 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
                             onClick={() => setTime(slot)}
                             className={`rounded-xl border px-2 py-2.5 text-xs font-semibold transition-all ${
                               active
-                                ? "border-transparent gradient-brand text-white shadow-soft"
-                                : "border-border bg-card text-muted-foreground hover:border-brand/50 hover:text-foreground"
+                                ? `border-transparent ${grad} text-white shadow-soft`
+                                : `border-border bg-card text-muted-foreground ${wa ? "hover:border-primary/50" : "hover:border-brand/50"} hover:text-foreground`
                             }`}
                           >
                             {slot}
@@ -312,7 +327,7 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
                         type="button"
                         disabled={!day || !time}
                         onClick={() => setStep(2)}
-                        className="w-full rounded-full gradient-brand py-6 text-base shadow-glow transition-transform hover:scale-[1.02] hover:opacity-95 disabled:opacity-50"
+                        className={cn("w-full rounded-full py-6 text-base transition-transform hover:scale-[1.02] hover:opacity-95 disabled:opacity-50", grad, glow)}
                       >
                         Continue →
                       </Button>
@@ -377,13 +392,13 @@ export function DemoScheduler({ open, onClose }: { open: boolean; onClose: () =>
                       rows={2}
                       value={values.note}
                       onChange={(e) => set("note", e.target.value)}
-                      placeholder="City, category, current challenges…"
+                      placeholder={wa ? "Business type, monthly messages, current tools…" : "City, category, current challenges…"}
                     />
                   </div>
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="w-full rounded-full gradient-brand py-6 text-base shadow-glow transition-transform hover:scale-[1.02] hover:opacity-95"
+                    className={cn("w-full rounded-full py-6 text-base transition-transform hover:scale-[1.02] hover:opacity-95", grad, glow)}
                   >
                     {submitting ? (
                       <>

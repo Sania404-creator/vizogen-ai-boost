@@ -16,6 +16,7 @@ const bookingSchema = z.object({
   slotDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/),
   slotTime: z.string().trim().min(3).max(20),
   note: z.string().trim().max(600).optional().default(""),
+  product: z.enum(["gmb", "whatsapp"]).optional().default("gmb"),
 });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
@@ -39,6 +40,7 @@ export const createDemoBooking = createServerFn({ method: "POST" })
         slot_date: data.slotDate,
         slot_time: data.slotTime,
         note: data.note || null,
+        ...(data.product === "whatsapp" ? { source: "whatsapp-crm" } : {}),
       })
       .select("id")
       .single();
@@ -52,13 +54,15 @@ export const createDemoBooking = createServerFn({ method: "POST" })
 
     const adminSent = await sendGmail(
       ADMIN_EMAIL,
-      `New Demo Booked — ${data.businessName} (${pretty})`,
-      buildAdminEmail(data, pretty),
+      `${data.product === "whatsapp" ? "New WhatsApp Marketing Demo Booked" : "New Demo Booked"} — ${data.businessName} (${pretty})`,
+      buildAdminEmail(data, pretty, data.product),
     );
     const customerSent = !data.email ? false : await sendGmail(
       data.email,
-      "Your Vizogen Demo is Confirmed",
-      buildCustomerEmail(data, pretty),
+      data.product === "whatsapp"
+        ? "Your Vizogen WhatsApp Marketing Demo is Confirmed"
+        : "Your Vizogen Demo is Confirmed",
+      buildCustomerEmail(data, pretty, data.product),
     );
 
     await supabaseAdmin

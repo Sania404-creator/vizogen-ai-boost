@@ -3,7 +3,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, X, Plus, ShieldCheck, Play, ArrowRight } from "lucide-react";
 import { WA } from "./config";
-import { Nav, Footer, DemoModal, Fade, CountUp, Heading, Marquee, Blobs, Pill, Icon, RotatingWord, HeroCollage, MicroAnim, DeepVisual, PhoneSequence, Steps, IntegrationTile, ReviewCard, StarsFill, BrandLogo, BillingToggle, RollingPrice, MetaCharges, yearlySaving, btnPrimary, btnSecondary, card, ext } from "./kit";
+import { Nav, Footer, DemoModal, Fade, CountUp, Heading, Marquee, Blobs, Pill, Icon, RotatingWord, HeroCollage, MicroAnim, DeepVisual, PhoneSequence, Steps, IntegrationTile, ReviewCard, StarsFill, BrandLogo, BillingToggle, RollingPrice, MetaCharges, yearlySaving, btnPrimary, btnSecondary, card } from "./kit";
 import { DemoSection, AIStudioSpotlight, WelcomePopup } from "./demos";
 
 /* ---------------- Page ---------------- */
@@ -41,7 +41,7 @@ export function WhatsAppCrmPage() {
             </Fade>
             <Fade delay={0.16}><p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">{WA.hero.sub}</p></Fade>
             <Fade delay={0.24} className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <a href={WA.app.dashboard} {...ext} className={btnPrimary + " px-7 py-3.5 text-base"}>Start Free Demo <ArrowRight className="size-4" /></a>
+              <button type="button" onClick={openDemo} className={btnPrimary + " px-7 py-3.5 text-base"}>Start Free Demo <ArrowRight className="size-4" /></button>
               <button onClick={openDemo} className={btnSecondary + " px-7 py-3.5 text-base"}>Book a Demo</button>
             </Fade>
             <Fade delay={0.3}><p className="mt-4 text-sm text-muted-foreground">{WA.hero.note}</p></Fade>
@@ -215,7 +215,7 @@ export function WhatsAppCrmPage() {
                       {yearly ? <>billed ₹{p.yearly.toLocaleString("en-IN")} yearly · <span className="font-semibold text-primary">save ₹{save.amount.toLocaleString("en-IN")} ({save.percent}%)</span></> : "billed monthly"}
                     </p>
                     <ul className="mt-4 flex-1 space-y-3 text-sm">{p.features.map((f) => <li key={f} className="flex gap-2 text-foreground"><span className="grid size-5 shrink-0 place-items-center rounded-full gradient-wa"><Check className="size-3 text-primary-foreground" /></span>{f}</li>)}</ul>
-                    <a href={WA.app.dashboard} {...ext} className={(pop ? btnPrimary : btnSecondary) + " mt-8"}>Start Free Demo</a>
+                    <button type="button" onClick={openDemo} className={(pop ? btnPrimary : btnSecondary) + " mt-8"}>Start Free Demo</button>
                   </Fade>
                 );
               })}
@@ -257,7 +257,7 @@ export function WhatsAppCrmPage() {
             ))}
             <h2 className="relative text-3xl font-extrabold tracking-[-0.02em] text-primary-foreground md:text-5xl">Ready to scale your brand with Vizogen?</h2>
             <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <a href={WA.app.dashboard} {...ext} className="inline-flex items-center justify-center rounded-xl bg-background px-7 py-3.5 font-semibold text-primary transition-transform hover:-translate-y-0.5">Start Free Demo</a>
+              <button type="button" onClick={openDemo} className="inline-flex items-center justify-center rounded-xl bg-background px-7 py-3.5 font-semibold text-primary transition-transform hover:-translate-y-0.5">Start Free Demo</button>
               <button onClick={openDemo} className="inline-flex items-center justify-center rounded-xl border border-primary-foreground/60 px-7 py-3.5 font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10">Talk to Sales</button>
             </div>
           </Fade>
