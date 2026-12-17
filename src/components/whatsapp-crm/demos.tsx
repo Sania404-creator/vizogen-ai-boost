@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Check, CheckCheck, Pause, Play, X, Sparkles, MousePointer2, Upload, Send, Bot, BadgeCheck, ChevronLeft, ChevronRight, Volume2 } from "lucide-react";
-import { toast } from "sonner";
 import { WA } from "./config";
-import { btnPrimary, btnSecondary, ext, field, openDemo, PhoneInput, submitLead, Fade, Heading } from "./kit";
+import { btnPrimary, btnSecondary, ext, field, openDemo, Fade, Heading } from "./kit";
 import mark from "@/assets/vizogen-ai-v-logo.png.asset.json";
 
 /* ---------- helpers ---------- */
@@ -394,8 +393,6 @@ function canShow() {
 }
 export function WelcomePopup({ onDemo }: { onDemo: () => void }) {
   const [open, setOpen] = useState(false);
-  const [done, setDone] = useState(false);
-  const [busy, setBusy] = useState(false);
   const show = useCallback(() => { if (!canShow()) return; try { sessionStorage.setItem(SEEN, "1"); } catch { /* ignore */ } setOpen(true); }, []);
   useEffect(() => {
     const t = setTimeout(show, 4000);
@@ -405,15 +402,6 @@ export function WelcomePopup({ onDemo }: { onDemo: () => void }) {
   }, [show]);
   const close = useCallback(() => { setOpen(false); try { localStorage.setItem(SNOOZE, String(Date.now())); } catch { /* ignore */ } }, []);
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === "Escape" && close(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open, close]);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setBusy(true);
-    try {
-      await submitLead("lead", { name: String(f.get("name")), phone: String(f.get("phone")), businessType: String(f.get("type")) });
-      setDone(true);
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Something went wrong."); } finally { setBusy(false); }
-  }
   const w = WA.welcome;
   return (
     <AnimatePresence>
@@ -433,22 +421,7 @@ export function WelcomePopup({ onDemo }: { onDemo: () => void }) {
                   <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3 + i * 0.2, type: "spring" }} className="grid size-5 shrink-0 place-items-center rounded-full gradient-wa"><Check className="size-3 text-primary-foreground" /></motion.span>{b}
                 </li>))}</ul>
               {hasRealDeadline() && <div className="mt-4 flex items-center gap-3"><span className="text-xs font-semibold text-muted-foreground">Ends in</span><CountdownTimer /></div>}
-              {done ? (
-                <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-6 rounded-2xl bg-secondary p-5 text-center">
-                  <span className="mx-auto grid size-12 place-items-center rounded-full gradient-wa"><Check className="size-6 text-primary-foreground" /></span>
-                  <p className="mt-3 font-bold text-foreground">You're in! 🎉</p><p className="text-sm text-muted-foreground">Our team will WhatsApp you shortly.</p>
-                </motion.div>
-              ) : (
-                <form onSubmit={submit} className="mt-5 grid gap-3">
-                  <input name="name" required minLength={2} maxLength={100} placeholder="Your name" aria-label="Name" className={field} />
-                  <PhoneInput />
-                  <select name="type" required defaultValue="" aria-label="Business type" className={field}><option value="" disabled>Business type</option>{w.businessTypes.map((b) => <option key={b}>{b}</option>)}</select>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <button disabled={busy} className={btnPrimary + " disabled:opacity-60"}>{busy ? "Sending…" : "Start Free Demo"}</button>
-                    <button type="button" onClick={() => { close(); onDemo(); }} className={btnSecondary}>Join Live Demo</button>
-                  </div>
-                </form>
-              )}
+              <button type="button" onClick={() => { close(); onDemo(); }} className={btnPrimary + " mt-5 w-full"}>Start Free Demo</button>
             </div>
           </motion.div>
         </motion.div>
