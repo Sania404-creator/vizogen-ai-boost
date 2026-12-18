@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SITE_URL } from "@/lib/aeo";
+import { isSignedProposal, proposalRevisionPatch } from "@/lib/proposal-revision";
 import { BILLING_ISSUERS, socialMediaPayment, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
 
 export interface PricingLine {
@@ -178,23 +179,33 @@ export const saveProposal = createServerFn({ method: "POST" })
     };
 
     let editId = data.id;
+    let revision: ReturnType<typeof proposalRevisionPatch> | undefined;
+    let previous: { status: string; version: number } | undefined;
     if (editId) {
-      const { data: existing } = await context.supabase
+      const { data: existing, error } = await context.supabase
         .from("crm_proposals")
-        .select("status")
+        .select("status, version, lead_id")
         .eq("id", editId)
         .maybeSingle();
-      // Signed billings are locked: edits become a new version.
-      if (existing?.status === "confirmed") editId = undefined;
+      if (error || !existing) throw new Error("Proposal not found or you do not have permission to edit it.");
+      if (existing.lead_id !== data.leadId) throw new Error("A revision must belong to the original client.");
+      // Signed documents are retained unchanged; create a separate version.
+      if (isSignedProposal(existing.status)) editId = undefined;
+      else {
+        previous = existing;
+        revision = proposalRevisionPatch(existing.status, existing.version, crypto.randomUUID().replace(/-/g, ""));
+      }
     }
-    if (editId) {
+    if (editId && previous && revision) {
       const { data: updated, error } = await context.supabase
         .from("crm_proposals")
-        .update(payload)
+        .update({ ...payload, ...revision })
         .eq("id", editId)
+        .eq("status", previous.status)
+        .eq("version", previous.version)
         .select(PROPOSAL_COLUMNS)
         .single();
-      if (error) throw new Error(error.message);
+      if (error) throw new Error("The proposal changed while you were editing. Please reopen it and try again.");
       return updated as unknown as Proposal;
     }
 
@@ -234,7 +245,7 @@ export const sendProposal = createServerFn({ method: "POST" })
     const row = proposal as unknown as Proposal;
 
     if (!row.client_email) throw new Error("A client email address is required to send by email. Please add an email address or share via WhatsApp.");
-    if (row.status === "confirmed") throw new Error("This billing is already signed. Create a new version instead.");
+    if (isSignedProposal(row.status)) throw new Error("This document is already signed. Create a new version instead.");
     const extra = proposal as unknown as { billing_number: string | null };
     let billingNumber = extra.billing_number;
     if (!billingNumber) {
@@ -285,7 +296,7 @@ export const sendProposal = createServerFn({ method: "POST" })
     );
     if (!sent) throw new Error("Email sending failed. Check the Vizogen email connection.");
 
-    await context.supabase
+    const { error: updateError } = await context.supabase
       .from("crm_proposals")
       .update({
         status: "sent",
@@ -293,8 +304,15 @@ export const sendProposal = createServerFn({ method: "POST" })
         billing_number: billingNumber,
         expires_at: expiresAt,
         token_used_at: null,
+        change_request: null,
+        change_requested_at: null,
       })
-      .eq("id", row.id);
+      .eq("id", row.id)
+      .eq("status", row.status)
+      .eq("share_token", row.share_token)
+      .select("id")
+      .single();
+    if (updateError) throw new Error("The email was sent, but the proposal changed. Please refresh its status before resending.");
 
     const { data: member } = await context.supabase
       .from("crm_members")
@@ -330,12 +348,18 @@ export const sendProposalWhatsApp = createServerFn({ method: "POST" })
       .single();
     if (error || !proposal) throw new Error("Proposal not found.");
     const row = proposal as unknown as Proposal;
+    if (isSignedProposal(row.status)) throw new Error("This document is already signed. Create a new version instead.");
     const link = `${SITE_URL}/billing/${row.share_token}`;
 
-    await context.supabase
+    const { error: updateError } = await context.supabase
       .from("crm_proposals")
-      .update({ status: "sent", sent_at: new Date().toISOString() })
-      .eq("id", row.id);
+      .update({ status: "sent", sent_at: new Date().toISOString(), expires_at: new Date(Date.now() + 14 * 864e5).toISOString(), token_used_at: null, change_request: null, change_requested_at: null })
+      .eq("id", row.id)
+      .eq("status", row.status)
+      .eq("share_token", row.share_token)
+      .select("id")
+      .single();
+    if (updateError) throw new Error("The proposal changed. Please reopen it before sharing.");
 
     const { data: member } = await context.supabase
       .from("crm_members")

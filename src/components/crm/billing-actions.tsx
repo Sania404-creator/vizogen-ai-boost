@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, Link2, Loader2, Send } from "lucide-react";
+import { Download, Link2, Loader2, Send, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { getSignedBillingUrl, regenerateBillingLink } from "@/lib/billing.functions";
-import { sendProposal } from "@/lib/proposals.functions";
+import { sendProposal, type Proposal } from "@/lib/proposals.functions";
+import { ProposalEditor } from "./proposal-editor";
+import { isSignedProposal } from "@/lib/proposal-revision";
 import { BILLING_STATUS_LABELS, effectiveBillingStatus, istDateTime } from "@/lib/billing";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,7 +45,7 @@ export function BillingStatusBadge({ status, expiresAt }: { status: string; expi
 }
 
 /** Timeline + Resend / Regenerate / Download for one billing. */
-export function BillingActions({ billing, compact }: { billing: BillingLike; compact?: boolean }) {
+export function BillingActions({ billing, compact }: { billing: Proposal; compact?: boolean }) {
   const qc = useQueryClient();
   const resend = useServerFn(sendProposal);
   const regen = useServerFn(regenerateBillingLink);
@@ -90,6 +92,14 @@ export function BillingActions({ billing, compact }: { billing: BillingLike; com
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
+        {billing.kind !== "billing" ? (
+          <ProposalEditor
+            key={billing.id}
+            proposal={billing}
+            lead={{ id: billing.lead_id, name: billing.client_name, company: billing.client_company, email: billing.client_email, phone: "" }}
+            trigger={<Button size="sm" variant="outline"><Pencil className="size-3.5" /> {isSignedProposal(billing.status) ? "Create revised version" : "Edit proposal"}</Button>}
+          />
+        ) : null}
         {billing.signed_pdf_path ? (
           <Button size="sm" variant="outline" disabled={!!busy} onClick={() => run("pdf", async () => {
             const { url } = await signedUrl({ data: { id: billing.id } });

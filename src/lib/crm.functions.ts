@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { DOCTOR_PATTERN, DOCTOR_TAG, isDoctorLead } from "./crm-detection";
+import type { Proposal } from "./proposals.functions";
 
 export { DOCTOR_PATTERN, DOCTOR_TAG, isDoctorLead };
 
@@ -403,7 +404,7 @@ export const getLead = createServerFn({ method: "POST" })
         .limit(200),
       context.supabase
         .from("crm_proposals")
-        .select("id, title, status, version, share_token, valid_until, sent_at, viewed_at, created_at, billing_number, expires_at, confirmed_at, signer_name, signed_pdf_path, change_request, change_requested_at")
+        .select("id, lead_id, kind, issuer_name, billing_terms_type, client_name, client_company, client_email, scope, deliverables, pricing, currency, notes, terms, title, status, version, share_token, valid_until, sent_at, viewed_at, created_at, billing_number, expires_at, confirmed_at, signer_name, signed_pdf_path, change_request, change_requested_at")
         .eq("lead_id", data.id)
         .order("created_at", { ascending: false }),
     ]);
@@ -411,7 +412,7 @@ export const getLead = createServerFn({ method: "POST" })
     return {
       lead: lead as Lead,
       activities: (activities ?? []) as Activity[],
-      proposals: proposals ?? [],
+      proposals: (proposals ?? []) as unknown as Proposal[],
     };
   });
 
