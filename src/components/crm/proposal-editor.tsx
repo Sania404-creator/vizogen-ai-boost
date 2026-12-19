@@ -21,7 +21,7 @@ function toWhatsAppNumber(phone: string): string {
   if (digits.length === 12 && digits.startsWith("91")) return digits;
   return digits;
 }
-import type { Lead } from "@/lib/crm.functions";
+import { getLead, type Lead } from "@/lib/crm.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,6 +62,13 @@ export function ProposalEditor({
   const [savedId, setSavedId] = useState(proposal?.id);
 
   const fetchTemplates = useServerFn(listTemplates);
+  const fetchLead = useServerFn(getLead);
+  const contact = useQuery({
+    queryKey: ["crm-lead", lead.id],
+    queryFn: () => fetchLead({ data: { id: lead.id } }),
+    enabled: open && !lead.phone,
+  });
+  const phone = lead.phone || contact.data?.lead.phone || "";
   const saveFn = useServerFn(saveProposal);
   const sendFn = useServerFn(sendProposal);
   const whatsAppFn = useServerFn(sendProposalWhatsApp);
@@ -176,7 +183,7 @@ export function ProposalEditor({
   };
 
   const submitWhatsApp = async () => {
-    if (!lead.phone) {
+    if (!phone) {
       toast.error("This lead has no phone number. Add one first.");
       return;
     }
@@ -212,7 +219,7 @@ export function ProposalEditor({
       const text = encodeURIComponent(
         `Hi ${lead.name}, thanks for your interest in Vizogen. Here is your proposal "${title}" — tap the link to review scope, deliverables and pricing:\n\n${link}\n\nValid until ${validUntil}. Happy to walk you through it on a quick call.\n\n— Vizogen Sales Team`,
       );
-      window.open(`https://wa.me/${toWhatsAppNumber(lead.phone)}?text=${text}`, "_blank");
+      window.open(`https://wa.me/${toWhatsAppNumber(phone)}?text=${text}`, "_blank");
       toast.success("Proposal ready to share", { description: "WhatsApp is opening with your proposal link." });
       setOpen(false);
       onSent?.();
@@ -417,7 +424,7 @@ export function ProposalEditor({
           </Button>
           <Button
             variant="outline"
-            disabled={busy || !lead.phone}
+            disabled={busy || !phone}
             onClick={submitWhatsApp}
             className="border-emerald-500/50 text-emerald-600 hover:bg-emerald-500/10"
           >
