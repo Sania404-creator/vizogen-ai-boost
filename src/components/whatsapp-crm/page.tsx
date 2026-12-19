@@ -204,15 +204,15 @@ export function WhatsAppCrmPage() {
               {WA.pricing.plans.map((p, i) => {
                 const pop = "popular" in p && p.popular;
                 const save = yearlySaving(p);
-                const shown = yearly ? Math.round(p.yearly / 12) : p.monthly;
+                const shown = yearly ? p.yearly : p.quarterly;
                 return (
                   <Fade key={p.name} delay={i * 0.12} className={`relative flex flex-col rounded-3xl border bg-card p-8 transition-all hover:-translate-y-1.5 ${pop ? "border-2 border-primary shadow-wa md:-translate-y-3" : "border-border hover:border-primary/60"}`}>
                     {pop && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full gradient-wa px-3 py-1 text-xs font-bold text-primary-foreground">Most Popular</span>}
                     <h3 className="text-lg font-bold text-foreground">{p.name}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">{p.tagline}</p>
-                    <p className="mt-6 flex items-baseline gap-1"><RollingPrice value={shown} className="text-4xl font-extrabold text-foreground" /><span className="text-base font-medium text-muted-foreground">/mo</span></p>
+                    <p className="mt-6 flex items-baseline gap-1"><RollingPrice value={shown} className="text-4xl font-extrabold text-foreground" /><span className="text-base font-medium text-muted-foreground">{yearly ? "/year" : "/quarter"}</span></p>
                     <p className="mt-1 h-10 text-xs text-muted-foreground">
-                      {yearly ? <>billed ₹{p.yearly.toLocaleString("en-IN")} yearly · <span className="font-semibold text-primary">save ₹{save.amount.toLocaleString("en-IN")} ({save.percent}%)</span></> : "billed monthly"}
+                      {yearly ? <>billed ₹{p.yearly.toLocaleString("en-IN")} yearly · <span className="font-semibold text-primary">save ₹{save.amount.toLocaleString("en-IN")} ({save.percent}%)</span></> : "billed every 3 months"}
                     </p>
                     <ul className="mt-4 flex-1 space-y-3 text-sm">{p.features.map((f) => <li key={f} className="flex gap-2 text-foreground"><span className="grid size-5 shrink-0 place-items-center rounded-full gradient-wa"><Check className="size-3 text-primary-foreground" /></span>{f}</li>)}</ul>
                     <button type="button" onClick={openDemo} className={(pop ? btnPrimary : btnSecondary) + " mt-8"}>Start Free Demo</button>

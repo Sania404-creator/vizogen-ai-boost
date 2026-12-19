@@ -189,14 +189,14 @@ export const WA = {
   ],
   pricing: {
     plans: [
-      { name: "Starter", monthly: 1499, yearly: 14999, tagline: "For small teams getting started",
-        features: ["Unlimited messages/month (+ Meta charges)", "Up to 2,000 contacts", "Official WhatsApp API", "1 Owner + 5 FREE Agents included", "Broadcasting & Retargeting", "Template Message APIs", "Create 2 Audience Segments"] },
-      { name: "Business", monthly: 2999, yearly: 34999, tagline: "For growing brands", popular: true,
+      { name: "Starter", monthly: 1499, quarterly: 4497, yearly: 14999, tagline: "For small teams getting started",
+        features: ["Unlimited messages/month (+ Meta charges)", "Up to 2,000 contacts", "Official WhatsApp API", "1 Owner + 3 free agents included", "Broadcasting & Retargeting", "Template Message APIs", "Create 2 Audience Segments"] },
+      { name: "Business", monthly: 2999, quarterly: 8997, yearly: 34999, tagline: "For growing brands", popular: true,
         features: ["Unlimited messages/month (+ Meta charges)", "Unlimited contacts", "Official WhatsApp API", "1 Owner + 5 FREE Agents included", "Broadcasting & Retargeting", "Template Message APIs", "Create 3 Audience Segments", "5 Chatbots", "Shopify Integration", "AI Integration", "Unified WhatsApp + Facebook Inbox"] },
-      { name: "Pro", monthly: 3999, yearly: 44999, tagline: "For scaling teams",
+      { name: "Pro", monthly: 3999, quarterly: 11997, yearly: 44999, tagline: "For scaling teams",
         features: ["Unlimited messages/month (+ Meta charges)", "Unlimited contacts", "Official WhatsApp API", "1 Owner + 7 FREE Agents included", "Broadcasting & Retargeting", "Template Message APIs", "Create Unlimited Audience Segments", "Unlimited Chatbots", "Shopify Integration", "AI Integration – Vizogen AI Studio", "Unified WhatsApp + Facebook Inbox"] },
     ],
-    guarantee: "30-day money back guarantee on all paid plans | Meta WhatsApp conversation charges billed at zero markup.",
+    guarantee: "Free 7-day trial. 30-day money-back guarantee on all paid plans.",
     metaRatesDate: "1 Jan 2026",
     metaRates: [
       { cat: "Marketing", rate: "₹0.86" },
@@ -216,7 +216,7 @@ export const WA = {
         { f: "Audience segments", v: ["2", "3", "Unlimited"] },
         { f: "Broadcasting & Retargeting", v: [true, true, true] },
       ] },
-      { group: "Team", rows: [{ f: "Included seats", v: ["1 Owner + 5 Agents", "1 Owner + 5 Agents", "1 Owner + 7 Agents"] }] },
+      { group: "Team", rows: [{ f: "Included seats", v: ["1 Owner + 3 Agents", "1 Owner + 5 Agents", "1 Owner + 7 Agents"] }] },
       { group: "Automation", rows: [{ f: "Chatbots", v: [false, "5", "Unlimited"] }] },
       { group: "Integrations & Inbox", rows: [
         { f: "Shopify Integration", v: [false, true, true] },
@@ -227,7 +227,7 @@ export const WA = {
     faqs: [
       { q: "Can I switch plans later?", a: "Yes. Upgrade or downgrade any time from your dashboard; the difference is adjusted on your next bill." },
       { q: "Are Meta message charges included?", a: "No. Meta's per-message charges are billed separately at zero markup." },
-      { q: "What does yearly billing save?", a: "Yearly plans cost less than 12 monthly payments — the exact saving is shown on each plan." },
+      { q: "What does yearly billing save?", a: "Yearly plans cost less than four quarterly payments — the exact saving is shown on each plan." },
       { q: "Is there a money-back guarantee?", a: "Yes, a 30-day money back guarantee on all paid plans." },
     ],
   },

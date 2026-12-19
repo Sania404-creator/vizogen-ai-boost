@@ -9,3 +9,6 @@
 - [x] WhatsApp CRM + WhatsApp API footers: copyright, "Operated by NG Marketing Solution" and "Backed by Aisensy" on separate lines in mobile view.
 
 - [ ] Enable editing sent proposals and resending updated services and amounts from both CRM proposal views.
+
+- [ ] Update WhatsApp quarterly pricing, trial and Starter seats; fix menu after scrolling.
+- [ ] Add protected manual deletion of unsigned proposals within the agreed 30-day window.

@@ -12,6 +12,7 @@ import armchair from "@/assets/wa-armchair.jpg";
 import { createDemoLead } from "@/lib/bookings.functions";
 import { setOverlayOpen } from "@/lib/site-contact";
 import { DemoScheduler } from "@/components/site/demo-scheduler";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
 export const ext = { target: "_blank", rel: "noopener" } as const;
 
@@ -117,7 +118,7 @@ export function Nav({ onDemo, base = "" }: { onDemo: () => void; base?: string }
     window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);
   }, []);
-  useEffect(() => { setOverlayOpen(open); }, [open]);
+  useEffect(() => { setOverlayOpen(open); return () => setOverlayOpen(false); }, [open]);
   const href = (h: string) => (h.startsWith("#") ? base + h : h);
   const side = WA.nav.filter((n) => n.href.startsWith("#"));
   return (
@@ -159,12 +160,11 @@ export function Nav({ onDemo, base = "" }: { onDemo: () => void; base?: string }
         </div>
         <button className="rounded-lg p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="size-6" /></button>
       </nav>
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div className="fixed inset-0 z-50 bg-foreground/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={() => setOpen(false)} />
-            <motion.div role="dialog" aria-label="Menu" className="fixed inset-y-0 right-0 z-50 flex w-[82%] max-w-sm flex-col overflow-y-auto bg-background p-6 shadow-2xl lg:hidden" initial={{ x: "100%", opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: "100%", opacity: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}>
-              <div className="flex items-center justify-between"><img src={logo.url} alt="Vizogen.ai" className="h-7 w-auto" /><button onClick={() => setOpen(false)} aria-label="Close menu" className="p-1"><X className="size-6" /></button></div>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent className="theme-wa flex w-[82%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-background p-6">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <SheetDescription className="sr-only">WhatsApp Marketing navigation and products</SheetDescription>
+          <img src={logo.url} alt="Vizogen.ai" className="h-7 w-fit" />
               <ul className="mt-6 flex flex-col">
                 {side.map((n) => <li key={n.href}><a href={href(n.href)} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 font-medium text-foreground">{n.label}</a></li>)}
                 <li className="pt-5">
@@ -186,10 +186,8 @@ export function Nav({ onDemo, base = "" }: { onDemo: () => void; base?: string }
                 <a href={WA.app.dashboard} {...ext} onClick={() => setOpen(false)} className={btnSecondary + " w-full"}>Login</a>
                 <button type="button" onClick={() => { setOpen(false); openDemo(); }} className={btnPrimary + " w-full"}>Start Free Demo</button>
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+        </SheetContent>
+      </Sheet>
     </header>
   );
 }
@@ -250,8 +248,8 @@ export function Footer({ base = "" }: { base?: string }) {
 }
 
 /* ---------------- Pricing helpers ---------------- */
-export function yearlySaving(p: { monthly: number; yearly: number }) {
-  const full = p.monthly * 12;
+export function yearlySaving(p: { quarterly: number; yearly: number }) {
+  const full = p.quarterly * 4;
   return { amount: full - p.yearly, percent: Math.round(((full - p.yearly) / full) * 100) };
 }
 
@@ -271,7 +269,7 @@ export function RollingPrice({ value, className }: { value: number; className?: 
 export function BillingToggle({ yearly, setYearly }: { yearly: boolean; setYearly: (v: boolean) => void }) {
   return (
     <div className="flex items-center justify-center gap-3 text-sm font-semibold">
-      <span className={yearly ? "text-muted-foreground" : "text-foreground"}>Monthly</span>
+      <span className={yearly ? "text-muted-foreground" : "text-foreground"}>Quarterly</span>
       <button role="switch" aria-checked={yearly} aria-label="Yearly billing" onClick={() => setYearly(!yearly)} className={`relative h-7 w-12 rounded-full transition-colors ${yearly ? "gradient-wa" : "bg-input"}`}>
         <span className={`absolute top-1 size-5 rounded-full bg-background shadow transition-all ${yearly ? "left-6" : "left-1"}`} />
       </button>

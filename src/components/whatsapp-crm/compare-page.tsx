@@ -19,7 +19,7 @@ export function ComparePage() {
   const [tab, setTab] = useState(1);
   const [faq, setFaq] = useState<number | null>(0);
   const plans = WA.pricing.plans;
-  const price = (p: (typeof plans)[number]) => (yearly ? Math.round(p.yearly / 12) : p.monthly);
+  const price = (p: (typeof plans)[number]) => (yearly ? p.yearly : p.quarterly);
   return (
     <div className="theme-wa min-h-screen overflow-x-clip font-sans">
       <Nav onDemo={() => setDemo(true)} base="/whatsapp-crm" />
@@ -43,8 +43,8 @@ export function ComparePage() {
                 return (
                   <div key={p.name} className={`rounded-2xl p-4 text-center ${pop ? "wa-glow border-2 border-primary bg-secondary" : ""}`}>
                     <p className="font-bold text-foreground">{p.name}</p>
-                    <p className="mt-1"><RollingPrice value={price(p)} className="text-2xl font-extrabold text-foreground" /><span className="text-xs text-muted-foreground">/mo</span></p>
-                    <p className="text-[11px] text-muted-foreground">{yearly ? `billed ₹${p.yearly.toLocaleString("en-IN")}/yr · save ${yearlySaving(p).percent}%` : "billed monthly"}</p>
+                    <p className="mt-1"><RollingPrice value={price(p)} className="text-2xl font-extrabold text-foreground" /><span className="text-xs text-muted-foreground">{yearly ? "/year" : "/quarter"}</span></p>
+                    <p className="text-[11px] text-muted-foreground">{yearly ? `billed ₹${p.yearly.toLocaleString("en-IN")}/yr · save ${yearlySaving(p).percent}%` : "billed every 3 months"}</p>
                     <button type="button" onClick={openDemo} className={(pop ? btnPrimary : btnSecondary) + " mt-3 w-full py-2 text-xs"}>Start Free Demo</button>
                   </div>
                 );
@@ -83,8 +83,8 @@ export function ComparePage() {
           <AnimatePresence mode="wait">
             <motion.div key={tab} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} drag="x" dragConstraints={{ left: 0, right: 0 }} onDragEnd={(_, info) => { if (info.offset.x < -60) setTab(Math.min(2, tab + 1)); if (info.offset.x > 60) setTab(Math.max(0, tab - 1)); }}
               className="mt-4 rounded-3xl border border-border bg-card p-5">
-              <p className="text-center"><RollingPrice value={price(plans[tab]!)} className="text-3xl font-extrabold text-foreground" /><span className="text-sm text-muted-foreground">/mo</span></p>
-              <p className="text-center text-xs text-muted-foreground">{yearly ? `billed ₹${plans[tab]!.yearly.toLocaleString("en-IN")} yearly` : "billed monthly"}</p>
+              <p className="text-center"><RollingPrice value={price(plans[tab]!)} className="text-3xl font-extrabold text-foreground" /><span className="text-sm text-muted-foreground">{yearly ? "/year" : "/quarter"}</span></p>
+              <p className="text-center text-xs text-muted-foreground">{yearly ? `billed ₹${plans[tab]!.yearly.toLocaleString("en-IN")} yearly` : "billed every 3 months"}</p>
               {WA.pricing.comparison.map((g) => (
                 <div key={g.group} className="mt-5">
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{g.group}</p>
