@@ -12,3 +12,5 @@
 
 - [ ] Update WhatsApp quarterly pricing, trial and Starter seats; fix menu after scrolling.
 - [ ] Add protected manual deletion of unsigned proposals within the agreed 30-day window.
+- [ ] Show monthly price with billing period underneath on GMB and WhatsApp pricing.
+- [ ] Stop shared links of inner pages showing the homepage photo.

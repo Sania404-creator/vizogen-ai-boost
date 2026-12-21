@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isSignedProposal, proposalRevisionPatch } from "./proposal-revision";
+import { canDeleteProposal, isSignedProposal, proposalRevisionPatch } from "./proposal-revision";
 
 test("sent proposals can be revised with a fresh acceptance link", () => {
   const patch = proposalRevisionPatch("sent", 2, "revised-link");
@@ -27,4 +27,16 @@ test("signed proposals cannot be overwritten", () => {
     assert.throws(() => proposalRevisionPatch(status, 1, "new-link"), /new version/);
   }
   assert.equal(isSignedProposal("sent"), false);
+});
+
+test("unsigned proposals can be deleted within 30 days of creation", () => {
+  const now = new Date("2026-12-21T12:00:00Z");
+  assert.equal(canDeleteProposal("sent", "2026-11-22T12:00:00Z", now), true);
+  assert.equal(canDeleteProposal("draft", "2026-11-20T12:00:00Z", now), false);
+});
+
+test("signed proposals can never be deleted", () => {
+  const now = new Date("2026-12-21T12:00:00Z");
+  assert.equal(canDeleteProposal("confirmed", "2026-12-20T12:00:00Z", now), false);
+  assert.equal(canDeleteProposal("accepted", "2026-12-20T12:00:00Z", now), false);
 });

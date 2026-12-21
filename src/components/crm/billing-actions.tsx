@@ -1,12 +1,23 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, Link2, Loader2, Send, Pencil } from "lucide-react";
+import { Download, Link2, Loader2, Send, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { getSignedBillingUrl, regenerateBillingLink } from "@/lib/billing.functions";
-import { sendProposal, type Proposal } from "@/lib/proposals.functions";
+import { deleteProposal, sendProposal, type Proposal } from "@/lib/proposals.functions";
 import { ProposalEditor } from "./proposal-editor";
-import { isSignedProposal } from "@/lib/proposal-revision";
+import { canDeleteProposal, isSignedProposal } from "@/lib/proposal-revision";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { BILLING_STATUS_LABELS, effectiveBillingStatus, istDateTime } from "@/lib/billing";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -50,11 +61,14 @@ export function BillingActions({ billing, compact }: { billing: Proposal; compac
   const resend = useServerFn(sendProposal);
   const regen = useServerFn(regenerateBillingLink);
   const signedUrl = useServerFn(getSignedBillingUrl);
+  const remove = useServerFn(deleteProposal);
   const [busy, setBusy] = useState("");
   const status = effectiveBillingStatus(billing.status, billing.expires_at ?? null);
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["crm-proposals"] });
     void qc.invalidateQueries({ queryKey: ["crm-lead"] });
+    void qc.invalidateQueries({ queryKey: ["crm-dashboard"] });
+    void qc.invalidateQueries({ queryKey: ["crm-sales-dashboard"] });
   };
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
@@ -126,6 +140,36 @@ export function BillingActions({ billing, compact }: { billing: Proposal; compac
           })}>
             {busy === "regen" ? <Loader2 className="size-3.5 animate-spin" /> : <Link2 className="size-3.5" />} Regenerate link
           </Button>
+        ) : null}
+        {canDeleteProposal(billing.status, billing.created_at) ? (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" variant="outline" disabled={!!busy} className="text-destructive hover:text-destructive">
+                {busy === "delete" ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} Delete
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this document?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  “{billing.title}” will be removed permanently and the client&apos;s link will stop working. This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => run("delete", async () => {
+                    await remove({ data: { id: billing.id } });
+                    toast.success("Document deleted.");
+                    refresh();
+                  })}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         ) : null}
       </div>
     </div>

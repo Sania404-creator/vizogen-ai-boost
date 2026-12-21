@@ -253,6 +253,11 @@ export function yearlySaving(p: { quarterly: number; yearly: number }) {
   return { amount: full - p.yearly, percent: Math.round(((full - p.yearly) / full) * 100) };
 }
 
+/** Headline price per month: quarterly billing spreads over 3 months, yearly over 12. */
+export function monthlyPrice(p: { quarterly: number; yearly: number }, yearly: boolean) {
+  return Math.round(yearly ? p.yearly / 12 : p.quarterly / 3);
+}
+
 export function RollingPrice({ value, className }: { value: number; className?: string }) {
   const digits = `₹${value.toLocaleString("en-IN")}`.split("");
   return (

@@ -17,3 +17,12 @@ export function proposalRevisionPatch(status: string, version: number, token: st
     decided_at: null,
   };
 }
+
+export const PROPOSAL_DELETE_DAYS = 30;
+
+/** Only unsigned documents created within the last 30 days may be deleted. */
+export function canDeleteProposal(status: string, createdAt: string, now: Date = new Date()): boolean {
+  if (isSignedProposal(status)) return false;
+  const age = now.getTime() - new Date(createdAt).getTime();
+  return Number.isFinite(age) && age <= PROPOSAL_DELETE_DAYS * 24 * 60 * 60 * 1000;
+}

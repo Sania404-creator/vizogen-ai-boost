@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SITE_URL } from "@/lib/aeo";
-import { isSignedProposal, proposalRevisionPatch } from "@/lib/proposal-revision";
+import { canDeleteProposal, isSignedProposal, proposalRevisionPatch } from "@/lib/proposal-revision";
 import { BILLING_ISSUERS, socialMediaPayment, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
 
 export interface PricingLine {
@@ -415,6 +415,42 @@ export const setProposalStatus = createServerFn({ method: "POST" })
       actor_name: "Team",
       type: "proposal_status",
       body: `Proposal "${updated.title}" marked ${data.status}.`,
+    });
+    return { ok: true };
+  });
+
+/** Deletes an unsigned proposal or bill created within the last 30 days. */
+export const deleteProposal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: existing, error } = await context.supabase
+      .from("crm_proposals")
+      .select("id, lead_id, title, status, created_at")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!existing) throw new Error("This document was not found.");
+    if (isSignedProposal(existing.status)) throw new Error("Signed documents cannot be deleted.");
+    if (!canDeleteProposal(existing.status, existing.created_at)) {
+      throw new Error("Only documents created within the last 30 days can be deleted.");
+    }
+
+    const { data: removed, error: deleteError } = await context.supabase
+      .from("crm_proposals")
+      .delete()
+      .eq("id", data.id)
+      .eq("status", existing.status)
+      .select("id");
+    if (deleteError) throw new Error(deleteError.message);
+    if (!removed?.length) throw new Error("The document changed before it could be deleted. Please refresh and try again.");
+
+    await context.supabase.from("crm_activities").insert({
+      lead_id: existing.lead_id,
+      actor_id: context.userId,
+      actor_name: "Team",
+      type: "proposal_status",
+      body: `Proposal "${existing.title}" deleted.`,
     });
     return { ok: true };
   });

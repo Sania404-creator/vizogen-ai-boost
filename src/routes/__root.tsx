@@ -13,7 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { FloatingWidgets } from "@/components/site/floating-widgets";
-import { softwareApplicationSchema } from "@/lib/aeo";
+import { SHARE_IMAGE, softwareApplicationSchema } from "@/lib/aeo";
 
 
 function NotFoundComponent() {
@@ -99,6 +99,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Vizogen automates Google Business Profile posts, reviews and local SEO with AI.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: SHARE_IMAGE },
+      { name: "twitter:image", content: SHARE_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
     ],

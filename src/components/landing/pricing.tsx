@@ -25,7 +25,8 @@ import { STARTER_PAYMENT_BUTTON_ID, starterCheckoutButton } from "./pricing-paym
 import {
   formatInr,
   oneTimeServices,
-  planPrice,
+  planBillingNote,
+  planMonthlyPrice,
   plans as defaultPlans,
   pricingFaqs,
   whatsappLink,
@@ -154,7 +155,6 @@ export function SubscriptionPlans({
   const [currency, setCurrency] = useState<Currency>("INR");
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
-  const period = billingCycle === "yearly" ? "/year" : "/quarter";
   const checkoutButtonId = starterPaymentButtonId ? starterCheckoutButton(billingCycle, starterPaymentButtonId) : null;
 
 
@@ -229,11 +229,14 @@ export function SubscriptionPlans({
                       transition={{ duration: 0.18 }}
                       className="font-mono text-4xl font-bold tracking-tight text-foreground"
                     >
-                      {planPrice(plan, billingCycle, currency)}
+                      {planMonthlyPrice(plan, billingCycle, currency)}
                     </motion.span>
                   </AnimatePresence>
-                  <span className="pb-1 text-sm font-medium text-muted-foreground">{period}</span>
+                  <span className="pb-1 text-sm font-medium text-muted-foreground">/month</span>
                 </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {planBillingNote(plan, billingCycle, currency)}
+                </p>
 
                 <div className="my-6 h-px w-full bg-border" />
 

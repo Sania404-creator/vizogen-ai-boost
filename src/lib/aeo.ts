@@ -6,6 +6,8 @@
  */
 
 export const SITE_URL = "https://www.vizogen.in";
+/** Default picture for shared links (1200x630). */
+export const SHARE_IMAGE = `${SITE_URL}/og-vizogen.png`;
 
 export const NAP = {
   name: "Vizogen",

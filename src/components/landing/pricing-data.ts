@@ -135,16 +135,32 @@ export function whatsappLink(message: string) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
+const CYCLE_MONTHS: Record<BillingCycle, number> = { yearly: 12, quarterly: 3 };
+
+function money(amount: number, currency: Currency) {
+  return currency === "INR"
+    ? `₹${amount.toLocaleString("en-IN")}`
+    : `$${amount.toLocaleString("en-US")}`;
+}
+
+function cycleAmount(plan: Plan, cycle: BillingCycle, currency: Currency) {
+  if (currency === "INR") return cycle === "yearly" ? plan.inrYearly : plan.inrQuarterly;
+  return cycle === "yearly" ? plan.usdYearly : Math.round(plan.inrQuarterly / 83);
+}
+
+/** Full amount charged per billing cycle. */
 export function planPrice(plan: Plan, cycle: BillingCycle, currency: Currency) {
-  if (currency === "INR") {
-    const amount = cycle === "yearly" ? plan.inrYearly : plan.inrQuarterly;
-    return `₹${amount.toLocaleString("en-IN")}`;
-  }
-  const amount =
-    cycle === "yearly"
-      ? plan.usdYearly
-      : Math.round(plan.inrQuarterly / 83);
-  return `$${amount.toLocaleString("en-US")}`;
+  return money(cycleAmount(plan, cycle, currency), currency);
+}
+
+/** Headline price: the cycle amount spread per month, rounded to a whole unit. */
+export function planMonthlyPrice(plan: Plan, cycle: BillingCycle, currency: Currency) {
+  return money(Math.round(cycleAmount(plan, cycle, currency) / CYCLE_MONTHS[cycle]), currency);
+}
+
+/** Second line under the headline price: what is actually charged, and how often. */
+export function planBillingNote(plan: Plan, cycle: BillingCycle, currency: Currency) {
+  return `${planPrice(plan, cycle, currency)} billed ${cycle === "yearly" ? "yearly" : "every 3 months"}`;
 }
 
 export function formatInr(amount: number) {
