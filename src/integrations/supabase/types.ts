@@ -1329,10 +1329,12 @@ export type Database = {
       }
       crm_can_view_all: { Args: { _user_id: string }; Returns: boolean }
       crm_is_member: { Args: { _user_id: string }; Returns: boolean }
+      crm_is_owner: { Args: { _user_id: string }; Returns: boolean }
       crm_next_billing_number: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      crm_owner_id: { Args: Record<PropertyKey, never>; Returns: string }
       crm_view_proposal: {
         Args: { _token: string }
         Returns: {

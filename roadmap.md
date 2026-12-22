@@ -14,3 +14,6 @@
 - [ ] Add protected manual deletion of unsigned proposals within the agreed 30-day window.
 - [ ] Show monthly price with billing period underneath on GMB and WhatsApp pricing.
 - [ ] Stop shared links of inner pages showing the homepage photo.
+
+- [ ] Keep main admin leads, proposals and bills private from the rest of the team.
+- [ ] Let only the main admin open team dashboards without a password and see sign-in details.
