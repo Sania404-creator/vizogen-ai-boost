@@ -17,3 +17,5 @@
 
 - [ ] Keep main admin leads, proposals and bills private from the rest of the team.
 - [ ] Let only the main admin open team dashboards without a password and see sign-in details.
+
+- [x] Remove the "Free 7-day trial. 30-day money-back guarantee" line from the WhatsApp pricing section.

@@ -196,7 +196,6 @@ export const WA = {
       { name: "Pro", monthly: 3999, quarterly: 11997, yearly: 44999, tagline: "For scaling teams",
         features: ["Unlimited messages/month (+ Meta charges)", "Unlimited contacts", "Official WhatsApp API", "1 Owner + 7 FREE Agents included", "Broadcasting & Retargeting", "Template Message APIs", "Create Unlimited Audience Segments", "Unlimited Chatbots", "Shopify Integration", "AI Integration – Vizogen AI Studio", "Unified WhatsApp + Facebook Inbox"] },
     ],
-    guarantee: "Free 7-day trial. 30-day money-back guarantee on all paid plans.",
     metaRatesDate: "1 Jan 2026",
     metaRates: [
       { cat: "Marketing", rate: "₹0.86" },

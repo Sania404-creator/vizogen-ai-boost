@@ -1,7 +1,7 @@
 import mark from "@/assets/vizogen-ai-v-logo.png.asset.json";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Check, X, Plus, ShieldCheck, Play, ArrowRight } from "lucide-react";
+import { Check, X, Plus, Play, ArrowRight } from "lucide-react";
 import { WA } from "./config";
 import { Nav, Footer, DemoModal, Fade, CountUp, Heading, Marquee, Blobs, Pill, Icon, RotatingWord, HeroCollage, MicroAnim, DeepVisual, PhoneSequence, Steps, IntegrationTile, ReviewCard, StarsFill, BrandLogo, BillingToggle, RollingPrice, MetaCharges, yearlySaving, monthlyPrice, btnPrimary, btnSecondary, card } from "./kit";
 import { DemoSection, AIStudioSpotlight, WelcomePopup } from "./demos";
@@ -220,7 +220,6 @@ export function WhatsAppCrmPage() {
                 );
               })}
             </div>
-            <p className="mt-8 flex items-start justify-center gap-2 text-center text-sm text-muted-foreground"><ShieldCheck className="size-4 shrink-0 text-primary" />{WA.pricing.guarantee}</p>
             <MetaCharges />
             <div className="mt-8 text-center">
               <a href="/compare" className="inline-flex items-center gap-1 font-semibold text-primary">See full plan comparison <ArrowRight className="size-4" /></a>
