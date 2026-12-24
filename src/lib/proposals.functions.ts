@@ -175,7 +175,6 @@ export const saveProposal = createServerFn({ method: "POST" })
       kind: data.kind,
       issuer_name: data.issuerName,
       billing_terms_type: data.billingTermsType,
-      created_by: context.userId,
     };
 
     let editId = data.id;
@@ -216,7 +215,8 @@ export const saveProposal = createServerFn({ method: "POST" })
 
     const { data: created, error } = await context.supabase
       .from("crm_proposals")
-      .insert({ ...payload, version: (count ?? 0) + 1 })
+      // Ownership is assigned only on creation; editing must not change visibility.
+      .insert({ ...payload, created_by: context.userId, version: (count ?? 0) + 1 })
       .select(PROPOSAL_COLUMNS)
       .single();
     if (error) throw new Error(error.message);

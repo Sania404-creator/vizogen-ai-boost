@@ -19,3 +19,4 @@
 - [ ] Let only the main admin open team dashboards without a password and see sign-in details.
 
 - [x] Remove the "Free 7-day trial. 30-day money-back guarantee" line from the WhatsApp pricing section.
+- [x] Preserve the original creator when the main admin edits a staff proposal or bill; ownership and revision regression tests pass.
