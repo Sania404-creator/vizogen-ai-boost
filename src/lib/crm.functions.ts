@@ -177,7 +177,7 @@ export const getCrmSession = createServerFn({ method: "GET" })
     }
 
     if (!member || !member.active) {
-      return { member: null, isAdmin: false, canViewAll: false, email };
+      return { member: null, isAdmin: false, canViewAll: false, email, isOwner: false };
     }
 
 
@@ -186,6 +186,7 @@ export const getCrmSession = createServerFn({ method: "GET" })
       isAdmin,
       canViewAll: isAdmin || member.can_view_all,
       email,
+      isOwner,
     };
   });
 
@@ -761,6 +762,75 @@ export const removeMember = createServerFn({ method: "POST" })
 
 
 
+/* ------------------------- main admin team access ------------------------ */
+
+async function assertOwner(context: { supabase: { rpc: Function }; userId: string }) {
+  const { data: isOwner } = await context.supabase.rpc("crm_is_owner", {
+    _user_id: context.userId,
+  });
+  if (!isOwner) throw new Error("Only the main admin can do this.");
+}
+
+export interface MemberSignIn {
+  user_id: string;
+  email: string;
+  joined_at: string | null;
+  last_sign_in_at: string | null;
+}
+
+/** Main admin only: each member's login email, joining date and last sign-in. */
+export const listTeamSignIns = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<MemberSignIn[]> => {
+    await assertOwner(context as never);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: members } = await supabaseAdmin.from("crm_members").select("user_id");
+    const rows = await Promise.all(
+      (members ?? []).map(async (m) => {
+        const { data } = await supabaseAdmin.auth.admin.getUserById(m.user_id);
+        return {
+          user_id: m.user_id,
+          email: data.user?.email ?? "",
+          joined_at: data.user?.created_at ?? null,
+          last_sign_in_at: data.user?.last_sign_in_at ?? null,
+        };
+      }),
+    );
+    return rows;
+  });
+
+/** Main admin only: a one-time sign-in for a team member's dashboard, no password needed. */
+export const openMemberDashboard = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ userId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertOwner(context as never);
+    if (data.userId === context.userId) throw new Error("You are already signed in as yourself.");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: member } = await supabaseAdmin
+      .from("crm_members")
+      .select("full_name, email, active")
+      .eq("user_id", data.userId)
+      .maybeSingle();
+    if (!member) throw new Error("That member no longer exists.");
+    if (!member.active) throw new Error("Activate this member before opening their dashboard.");
+
+    const { data: account } = await supabaseAdmin.auth.admin.getUserById(data.userId);
+    const email = account.user?.email;
+    if (!email) throw new Error("This member has no login email.");
+
+    const { data: link, error } = await supabaseAdmin.auth.admin.generateLink({
+      type: "magiclink",
+      email,
+    });
+    const tokenHash = link?.properties?.hashed_token;
+    if (error || !tokenHash) throw new Error("Could not open this dashboard. Please try again.");
+
+    console.info(`[crm] main admin opened the dashboard of member ${data.userId}`);
+    return { tokenHash, name: member.full_name || email };
+  });
+
 /* ------------------------------- dashboard ------------------------------- */
 
 export const getCrmDashboard = createServerFn({ method: "GET" })
@@ -1002,11 +1072,12 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       await Promise.all([
         supabaseAdmin.from("crm_members").select("user_id, active"),
         supabaseAdmin.from("user_roles").select("user_id, role"),
-        supabaseAdmin
+        // Caller-scoped: the main admin's private records stay out of other admins' totals.
+        context.supabase
           .from("crm_leads")
           .select("id, name, company, source, status, assigned_to, created_at")
           .order("created_at", { ascending: false }),
-        supabaseAdmin.from("crm_proposals").select("id, status"),
+        context.supabase.from("crm_proposals").select("id, status"),
         supabaseAdmin.from("crm_integration_settings").select("key, value"),
       ]);
 
@@ -1058,13 +1129,13 @@ export const adminAssignLeads = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context as never);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
+    const { data: updated, error } = await context.supabase
       .from("crm_leads")
       .update({ assigned_to: data.userId } as never)
-      .in("id", data.leadIds);
+      .in("id", data.leadIds)
+      .select("id");
     if (error) throw new Error(error.message);
-    return { ok: true, count: data.leadIds.length };
+    return { ok: true, count: (updated ?? []).length };
   });
 
 /** Count of new (untouched) doctor leads, for the sidebar badge. */

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Undo2,
   ShieldCheck,
   Stethoscope,
   X,
@@ -28,6 +29,7 @@ import {
 } from "@/lib/crm.functions";
 import { VizogenLockup } from "@/components/brand/logo";
 import { CrmPageLoadingOverlay } from "./page-loading-overlay";
+import { clearReturnSession, readReturnSession } from "@/lib/crm-dashboard-access";
 
 const NAV = [
   { to: "/crm", label: "Dashboard", icon: LayoutDashboard, adminOnly: false },
@@ -83,9 +85,43 @@ export function CrmShell({
   const isAdmin = session.data?.isAdmin ?? false;
   const items = NAV.filter((n) => !n.adminOnly || isAdmin);
 
+  // Set while the main admin is viewing a team member's dashboard.
+  const [viewingAs, setViewingAs] = useState<string | null>(null);
+  const [returning, setReturning] = useState(false);
+  useEffect(() => {
+    setViewingAs(readReturnSession()?.viewing ?? null);
+  }, []);
+
   const signOut = async () => {
-    await supabase.auth.signOut();
+    if (readReturnSession()) {
+      // Leave the team member's own devices signed in.
+      clearReturnSession();
+      await supabase.auth.signOut({ scope: "local" });
+    } else {
+      await supabase.auth.signOut();
+    }
+    queryClient.clear();
     void navigate({ to: "/crm/login" });
+  };
+
+  const returnToMainAdmin = async () => {
+    const saved = readReturnSession();
+    if (!saved) return;
+    setReturning(true);
+    const { error } = await supabase.auth.setSession({
+      access_token: saved.access_token,
+      refresh_token: saved.refresh_token,
+    });
+    clearReturnSession();
+    queryClient.clear();
+    setViewingAs(null);
+    setReturning(false);
+    if (error) {
+      await supabase.auth.signOut({ scope: "local" });
+      void navigate({ to: "/crm/login" });
+      return;
+    }
+    void navigate({ to: "/crm/team" });
   };
 
   const navList = (withSignOut: boolean) => (
@@ -155,6 +191,22 @@ export function CrmShell({
   return (
     <div className="min-h-screen bg-muted/30">
       <CrmPageLoadingOverlay />
+      {viewingAs ? (
+        <div className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-foreground px-4 py-2 text-sm text-background sm:px-6">
+          <p className="min-w-0 truncate">
+            You are viewing <span className="font-semibold">{viewingAs}</span>'s dashboard
+          </p>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="shrink-0"
+            disabled={returning}
+            onClick={() => void returnToMainAdmin()}
+          >
+            <Undo2 className="size-4" /> Return to main admin
+          </Button>
+        </div>
+      ) : null}
       <div className="mx-auto flex w-full max-w-[1500px]">
         <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-card px-4 py-6 lg:flex">
           <Link to="/crm" className="mb-8 px-2">

@@ -74,7 +74,7 @@ function AdminPage() {
   const patch = useServerFn(updateMember);
   const assign = useServerFn(adminAssignLeads);
   const deleteMember = useServerFn(removeMember);
-  const viewerIsOwner = (session.data?.email ?? "").toLowerCase() === OWNER_EMAIL;
+  const viewerIsOwner = session.data?.isOwner ?? false;
 
   const overview = useQuery({
     queryKey: ["crm-admin-overview"],

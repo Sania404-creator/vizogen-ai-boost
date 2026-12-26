@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SITE_URL } from "@/lib/aeo";
 import { socialMediaPayment, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
+import { billingAlertAudience } from "@/lib/billing-privacy";
 import {
   BILLING_LINK_DAYS,
   billingTotals,
@@ -18,9 +19,10 @@ const BUCKET = "billing-docs";
 const tokenSchema = z.string().trim().regex(/^[A-Za-z0-9_-]{20,80}$/);
 
 const COLS =
-  "issuer_name, billing_terms_type, id, lead_id, title, client_name, client_company, client_email, scope, deliverables, pricing, currency, notes, terms, valid_until, status, version, share_token, sent_at, viewed_at, created_at, expires_at, token_used_at, billing_number, signer_name, signer_designation, confirmed_at, signed_ip, document_hash, signed_pdf_path, change_request, change_requested_at";
+  "created_by, issuer_name, billing_terms_type, id, lead_id, title, client_name, client_company, client_email, scope, deliverables, pricing, currency, notes, terms, valid_until, status, version, share_token, sent_at, viewed_at, created_at, expires_at, token_used_at, billing_number, signer_name, signer_designation, confirmed_at, signed_ip, document_hash, signed_pdf_path, change_request, change_requested_at";
 
 type Row = {
+  created_by: string | null;
   issuer_name: BillingIssuer;
   billing_terms_type: BillingTermsType;
   id: string;
@@ -81,17 +83,33 @@ const toDoc = (r: Row) => ({
   createdAt: r.created_at,
 });
 
-async function notifyTeam(leadId: string, title: string, body: string) {
+/** Alerts the right people; a main admin document is announced to the main admin only. */
+async function notifyTeam(r: Row, title: string, body: string) {
   const db = await admin();
-  const { data: lead } = await db.from("crm_leads").select("assigned_to").eq("id", leadId).maybeSingle();
-  const { data: admins } = await db.from("user_roles").select("user_id").eq("role", "admin");
-  const ids = new Set<string>([...(admins ?? []).map((a) => a.user_id)]);
-  if (lead?.assigned_to) ids.add(lead.assigned_to);
-  if (ids.size)
+  const [{ data: lead }, { data: admins }, { data: ownerId }] = await Promise.all([
+    db.from("crm_leads").select("assigned_to").eq("id", r.lead_id).maybeSingle(),
+    db.from("user_roles").select("user_id").eq("role", "admin"),
+    db.rpc("crm_owner_id"),
+  ]);
+  const audience = billingAlertAudience({
+    adminIds: (admins ?? []).map((a) => a.user_id),
+    assignedTo: lead?.assigned_to ?? null,
+    ownerId: ownerId ?? null,
+    createdBy: r.created_by,
+  });
+  if (audience.userIds.length)
     await db.from("crm_notifications").insert(
-      [...ids].map((user_id) => ({ user_id, type: "billing", title, body, lead_id: leadId })),
+      audience.userIds.map((user_id) => ({ user_id, type: "billing", title, body, lead_id: r.lead_id })),
     );
-  return lead?.assigned_to ?? null;
+  return audience.emailAssignee ? (lead?.assigned_to ?? null) : null;
+}
+
+/** Marks activity on a main admin document so only the main admin sees it on the lead. */
+async function privacyMeta(r: Row): Promise<Record<string, boolean>> {
+  if (!r.created_by) return {};
+  const db = await admin();
+  const { data: ownerId } = await db.rpc("crm_owner_id");
+  return ownerId && ownerId === r.created_by ? { owner_private: true } : {};
 }
 
 async function assignedEmail(userId: string | null) {
@@ -118,8 +136,9 @@ export const getBilling = createServerFn({ method: "POST" })
       await db.from("crm_activities").insert({
         lead_id: r.lead_id, actor_name: r.client_name, type: "billing_viewed",
         body: `Client opened billing ${toDoc(r).billingNumber}.`,
+        meta: await privacyMeta(r),
       });
-      await notifyTeam(r.lead_id, `${r.client_name} viewed billing`, `${toDoc(r).billingNumber} was opened.`);
+      await notifyTeam(r, `${r.client_name} viewed billing`, `${toDoc(r).billingNumber} was opened.`);
     }
     const doc = toDoc(r);
     return {
@@ -168,8 +187,9 @@ export const requestBillingChanges = createServerFn({ method: "POST" })
     const num = toDoc(r).billingNumber;
     await db.from("crm_activities").insert({
       lead_id: r.lead_id, actor_name: r.client_name, type: "billing_changes", body: `Changes requested on ${num}: ${data.message}`,
+      meta: await privacyMeta(r),
     });
-    const assigned = await notifyTeam(r.lead_id, `${r.client_name} requested changes`, data.message.slice(0, 200));
+    const assigned = await notifyTeam(r, `${r.client_name} requested changes`, data.message.slice(0, 200));
     const { sendGmail } = await import("@/lib/email.server");
     const { buildChangesRequestedEmail } = await import("@/lib/crm-emails");
     const html = buildChangesRequestedEmail({
@@ -241,9 +261,9 @@ export const signBilling = createServerFn({ method: "POST" })
       await db.from("crm_activities").insert({
         lead_id: r.lead_id, actor_name: data.signerName, type: "billing_signed",
         body: `${data.signerName} accepted & signed billing ${doc.billingNumber}.`,
-        meta: { billing_number: doc.billingNumber, ip, hash: documentHash },
+        meta: { billing_number: doc.billingNumber, ip, hash: documentHash, ...(await privacyMeta(r)) },
       });
-      const assigned = await notifyTeam(r.lead_id, `${r.client_name} signed ${doc.billingNumber}`, "Billing confirmed.");
+      const assigned = await notifyTeam(r, `${r.client_name} signed ${doc.billingNumber}`, "Billing confirmed.");
 
       const totals = billingTotals(doc.pricing);
       const total = formatAmount(totals.total, doc.currency);
