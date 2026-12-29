@@ -26,7 +26,6 @@ export function ApiCard({ p, detail }: { p: ApiProduct; detail?: boolean }) {
       <p className="text-muted-foreground">{p.short}</p>
       <ul className="space-y-1 text-sm text-foreground">{p.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
       <p className="text-4xl font-extrabold text-foreground">{price ? `₹${price.toLocaleString("en-IN")}` : "—"}</p>
-      {p.startingPrice ? <p className="text-sm text-muted-foreground">Price increases 5% of the starting price every 7 days, up to 20% total. Weekly schedule starts 29 December 2026.</p> : null}
       <div className="flex flex-wrap gap-2">
         {price ? <Button asChild className="h-auto min-h-9 whitespace-normal text-center">
           <a href={upiLink(price, `${p.name} - Vizogen`)}>Buy Now</a>
