@@ -3,6 +3,7 @@
 - [x] Support NG Marketing Solution as bill issuer and editable custom services throughout billing.
 - [ ] Verify saved billing details, customer page and PDF.
 - [x] Update API payment account and verify exact-amount QR codes on all API pages.
+- [x] Remove API QR codes; add Google Cloud API (₹5,733) and Claude API (₹4,856) with Buy Now; verify exact UPI amounts and weekly 5% steps capped at 20%.
 - [x] Change /pricing Starter to Buy Now and verify the supplied yearly Razorpay button after terms acceptance.
 - [ ] Enable Quarterly Starter checkout — waiting for the ₹3,999 Razorpay payment button code.
 - [ ] Highlight Starter Buy Now across pricing sections and fit the hosted payment button within the payment dialog.

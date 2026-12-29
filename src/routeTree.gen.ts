@@ -15,11 +15,13 @@ import { Route as CrmRouteImport } from './routes/_crm'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BakeryMarketingSoftwareRouteImport } from './routes/bakery-marketing-software'
 import { Route as CarGarageMarketingSoftwareRouteImport } from './routes/car-garage-marketing-software'
+import { Route as ClaudeApiRouteImport } from './routes/claude-api'
 import { Route as ClinicMarketingSoftwareRouteImport } from './routes/clinic-marketing-software'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as EducationMarketingSoftwareRouteImport } from './routes/education-marketing-software'
+import { Route as GoogleCloudApiRouteImport } from './routes/google-cloud-api'
 import { Route as GoogleReviewApiRouteImport } from './routes/google-review-api'
 import { Route as GymMarketingSoftwareRouteImport } from './routes/gym-marketing-software'
 import { Route as HandymanMarketingSoftwareRouteImport } from './routes/handyman-marketing-software'
@@ -53,6 +55,8 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedPartnerPortalRouteImport } from './routes/_authenticated/partner-portal'
 import { Route as CrmCrmRouteImport } from './routes/_crm/crm'
 import { Route as ApisIndexRouteImport } from './routes/apis.index'
+import { Route as ApisClaudeApiRouteImport } from './routes/apis.claude-api'
+import { Route as ApisGoogleCloudApiRouteImport } from './routes/apis.google-cloud-api'
 import { Route as ApisGoogleReviewApiRouteImport } from './routes/apis.google-review-api'
 import { Route as ApisWhatsappApiRouteImport } from './routes/apis.whatsapp-api'
 import { Route as BillingTokenRouteImport } from './routes/billing.$token'
@@ -147,6 +151,11 @@ const CarGarageMarketingSoftwareRoute =
     path: '/car-garage-marketing-software',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ClaudeApiRoute = ClaudeApiRouteImport.update({
+  id: '/claude-api',
+  path: '/claude-api',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClinicMarketingSoftwareRoute = ClinicMarketingSoftwareRouteImport.update({
   id: '/clinic-marketing-software',
   path: '/clinic-marketing-software',
@@ -173,6 +182,11 @@ const EducationMarketingSoftwareRoute =
     path: '/education-marketing-software',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GoogleCloudApiRoute = GoogleCloudApiRouteImport.update({
+  id: '/google-cloud-api',
+  path: '/google-cloud-api',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GoogleReviewApiRoute = GoogleReviewApiRouteImport.update({
   id: '/google-review-api',
   path: '/google-review-api',
@@ -346,6 +360,16 @@ const CrmCrmRoute = CrmCrmRouteImport.update({
 const ApisIndexRoute = ApisIndexRouteImport.update({
   id: '/apis/',
   path: '/apis/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApisClaudeApiRoute = ApisClaudeApiRouteImport.update({
+  id: '/apis/claude-api',
+  path: '/apis/claude-api',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApisGoogleCloudApiRoute = ApisGoogleCloudApiRouteImport.update({
+  id: '/apis/google-cloud-api',
+  path: '/apis/google-cloud-api',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApisGoogleReviewApiRoute = ApisGoogleReviewApiRouteImport.update({
@@ -693,11 +717,13 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/bakery-marketing-software': typeof BakeryMarketingSoftwareRoute
   '/car-garage-marketing-software': typeof CarGarageMarketingSoftwareRoute
+  '/claude-api': typeof ClaudeApiRoute
   '/clinic-marketing-software': typeof ClinicMarketingSoftwareRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
   '/education-marketing-software': typeof EducationMarketingSoftwareRoute
+  '/google-cloud-api': typeof GoogleCloudApiRoute
   '/google-review-api': typeof GoogleReviewApiRoute
   '/gym-marketing-software': typeof GymMarketingSoftwareRoute
   '/handyman-marketing-software': typeof HandymanMarketingSoftwareRoute
@@ -730,6 +756,8 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/partner-portal': typeof AuthenticatedPartnerPortalRoute
   '/crm': typeof CrmCrmRouteWithChildren
+  '/apis/claude-api': typeof ApisClaudeApiRoute
+  '/apis/google-cloud-api': typeof ApisGoogleCloudApiRoute
   '/apis/google-review-api': typeof ApisGoogleReviewApiRoute
   '/apis/whatsapp-api': typeof ApisWhatsappApiRoute
   '/billing/$token': typeof BillingTokenRoute
@@ -801,11 +829,13 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/bakery-marketing-software': typeof BakeryMarketingSoftwareRoute
   '/car-garage-marketing-software': typeof CarGarageMarketingSoftwareRoute
+  '/claude-api': typeof ClaudeApiRoute
   '/clinic-marketing-software': typeof ClinicMarketingSoftwareRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
   '/education-marketing-software': typeof EducationMarketingSoftwareRoute
+  '/google-cloud-api': typeof GoogleCloudApiRoute
   '/google-review-api': typeof GoogleReviewApiRoute
   '/gym-marketing-software': typeof GymMarketingSoftwareRoute
   '/handyman-marketing-software': typeof HandymanMarketingSoftwareRoute
@@ -836,6 +866,8 @@ export interface FileRoutesByTo {
   '/whatsapp-marketing-automation': typeof WhatsappMarketingAutomationRoute
   '/yoga-wellness-marketing-software': typeof YogaWellnessMarketingSoftwareRoute
   '/partner-portal': typeof AuthenticatedPartnerPortalRoute
+  '/apis/claude-api': typeof ApisClaudeApiRoute
+  '/apis/google-cloud-api': typeof ApisGoogleCloudApiRoute
   '/apis/google-review-api': typeof ApisGoogleReviewApiRoute
   '/apis/whatsapp-api': typeof ApisWhatsappApiRoute
   '/billing/$token': typeof BillingTokenRoute
@@ -910,11 +942,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/bakery-marketing-software': typeof BakeryMarketingSoftwareRoute
   '/car-garage-marketing-software': typeof CarGarageMarketingSoftwareRoute
+  '/claude-api': typeof ClaudeApiRoute
   '/clinic-marketing-software': typeof ClinicMarketingSoftwareRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
   '/education-marketing-software': typeof EducationMarketingSoftwareRoute
+  '/google-cloud-api': typeof GoogleCloudApiRoute
   '/google-review-api': typeof GoogleReviewApiRoute
   '/gym-marketing-software': typeof GymMarketingSoftwareRoute
   '/handyman-marketing-software': typeof HandymanMarketingSoftwareRoute
@@ -947,6 +981,8 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/partner-portal': typeof AuthenticatedPartnerPortalRoute
   '/_crm/crm': typeof CrmCrmRouteWithChildren
+  '/apis/claude-api': typeof ApisClaudeApiRoute
+  '/apis/google-cloud-api': typeof ApisGoogleCloudApiRoute
   '/apis/google-review-api': typeof ApisGoogleReviewApiRoute
   '/apis/whatsapp-api': typeof ApisWhatsappApiRoute
   '/billing/$token': typeof BillingTokenRoute
@@ -1020,11 +1056,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bakery-marketing-software'
     | '/car-garage-marketing-software'
+    | '/claude-api'
     | '/clinic-marketing-software'
     | '/compare'
     | '/contact'
     | '/demo'
     | '/education-marketing-software'
+    | '/google-cloud-api'
     | '/google-review-api'
     | '/gym-marketing-software'
     | '/handyman-marketing-software'
@@ -1057,6 +1095,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/partner-portal'
     | '/crm'
+    | '/apis/claude-api'
+    | '/apis/google-cloud-api'
     | '/apis/google-review-api'
     | '/apis/whatsapp-api'
     | '/billing/$token'
@@ -1128,11 +1168,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bakery-marketing-software'
     | '/car-garage-marketing-software'
+    | '/claude-api'
     | '/clinic-marketing-software'
     | '/compare'
     | '/contact'
     | '/demo'
     | '/education-marketing-software'
+    | '/google-cloud-api'
     | '/google-review-api'
     | '/gym-marketing-software'
     | '/handyman-marketing-software'
@@ -1163,6 +1205,8 @@ export interface FileRouteTypes {
     | '/whatsapp-marketing-automation'
     | '/yoga-wellness-marketing-software'
     | '/partner-portal'
+    | '/apis/claude-api'
+    | '/apis/google-cloud-api'
     | '/apis/google-review-api'
     | '/apis/whatsapp-api'
     | '/billing/$token'
@@ -1236,11 +1280,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bakery-marketing-software'
     | '/car-garage-marketing-software'
+    | '/claude-api'
     | '/clinic-marketing-software'
     | '/compare'
     | '/contact'
     | '/demo'
     | '/education-marketing-software'
+    | '/google-cloud-api'
     | '/google-review-api'
     | '/gym-marketing-software'
     | '/handyman-marketing-software'
@@ -1273,6 +1319,8 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/partner-portal'
     | '/_crm/crm'
+    | '/apis/claude-api'
+    | '/apis/google-cloud-api'
     | '/apis/google-review-api'
     | '/apis/whatsapp-api'
     | '/billing/$token'
@@ -1347,11 +1395,13 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BakeryMarketingSoftwareRoute: typeof BakeryMarketingSoftwareRoute
   CarGarageMarketingSoftwareRoute: typeof CarGarageMarketingSoftwareRoute
+  ClaudeApiRoute: typeof ClaudeApiRoute
   ClinicMarketingSoftwareRoute: typeof ClinicMarketingSoftwareRoute
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
   DemoRoute: typeof DemoRoute
   EducationMarketingSoftwareRoute: typeof EducationMarketingSoftwareRoute
+  GoogleCloudApiRoute: typeof GoogleCloudApiRoute
   GoogleReviewApiRoute: typeof GoogleReviewApiRoute
   GymMarketingSoftwareRoute: typeof GymMarketingSoftwareRoute
   HandymanMarketingSoftwareRoute: typeof HandymanMarketingSoftwareRoute
@@ -1381,6 +1431,8 @@ export interface RootRouteChildren {
   WhatsappCrmRoute: typeof WhatsappCrmRoute
   WhatsappMarketingAutomationRoute: typeof WhatsappMarketingAutomationRoute
   YogaWellnessMarketingSoftwareRoute: typeof YogaWellnessMarketingSoftwareRoute
+  ApisClaudeApiRoute: typeof ApisClaudeApiRoute
+  ApisGoogleCloudApiRoute: typeof ApisGoogleCloudApiRoute
   ApisGoogleReviewApiRoute: typeof ApisGoogleReviewApiRoute
   ApisWhatsappApiRoute: typeof ApisWhatsappApiRoute
   BillingTokenRoute: typeof BillingTokenRoute
@@ -1475,6 +1527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CarGarageMarketingSoftwareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/claude-api': {
+      id: '/claude-api'
+      path: '/claude-api'
+      fullPath: '/claude-api'
+      preLoaderRoute: typeof ClaudeApiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinic-marketing-software': {
       id: '/clinic-marketing-software'
       path: '/clinic-marketing-software'
@@ -1508,6 +1567,13 @@ declare module '@tanstack/react-router' {
       path: '/education-marketing-software'
       fullPath: '/education-marketing-software'
       preLoaderRoute: typeof EducationMarketingSoftwareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/google-cloud-api': {
+      id: '/google-cloud-api'
+      path: '/google-cloud-api'
+      fullPath: '/google-cloud-api'
+      preLoaderRoute: typeof GoogleCloudApiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/google-review-api': {
@@ -1739,6 +1805,20 @@ declare module '@tanstack/react-router' {
       path: '/apis'
       fullPath: '/apis/'
       preLoaderRoute: typeof ApisIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apis/claude-api': {
+      id: '/apis/claude-api'
+      path: '/apis/claude-api'
+      fullPath: '/apis/claude-api'
+      preLoaderRoute: typeof ApisClaudeApiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apis/google-cloud-api': {
+      id: '/apis/google-cloud-api'
+      path: '/apis/google-cloud-api'
+      fullPath: '/apis/google-cloud-api'
+      preLoaderRoute: typeof ApisGoogleCloudApiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apis/google-review-api': {
@@ -2277,11 +2357,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BakeryMarketingSoftwareRoute: BakeryMarketingSoftwareRoute,
   CarGarageMarketingSoftwareRoute: CarGarageMarketingSoftwareRoute,
+  ClaudeApiRoute: ClaudeApiRoute,
   ClinicMarketingSoftwareRoute: ClinicMarketingSoftwareRoute,
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
   DemoRoute: DemoRoute,
   EducationMarketingSoftwareRoute: EducationMarketingSoftwareRoute,
+  GoogleCloudApiRoute: GoogleCloudApiRoute,
   GoogleReviewApiRoute: GoogleReviewApiRoute,
   GymMarketingSoftwareRoute: GymMarketingSoftwareRoute,
   HandymanMarketingSoftwareRoute: HandymanMarketingSoftwareRoute,
@@ -2312,6 +2394,8 @@ const rootRouteChildren: RootRouteChildren = {
   WhatsappCrmRoute: WhatsappCrmRoute,
   WhatsappMarketingAutomationRoute: WhatsappMarketingAutomationRoute,
   YogaWellnessMarketingSoftwareRoute: YogaWellnessMarketingSoftwareRoute,
+  ApisClaudeApiRoute: ApisClaudeApiRoute,
+  ApisGoogleCloudApiRoute: ApisGoogleCloudApiRoute,
   ApisGoogleReviewApiRoute: ApisGoogleReviewApiRoute,
   ApisWhatsappApiRoute: ApisWhatsappApiRoute,
   BillingTokenRoute: BillingTokenRoute,
