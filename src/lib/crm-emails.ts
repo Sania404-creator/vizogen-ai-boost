@@ -1,4 +1,7 @@
 import { UPI_ID } from "./billing";
+import ngLogo from "@/assets/ng-marketing-solution-logo.jpeg.asset.json";
+
+const NG_LOGO_URL = `https://www.vizogen.in${ngLogo.url}`;
 
 const BRAND = "#2F80FF";
 
@@ -6,7 +9,7 @@ const wrap = (inner: string, issuer = "Vizogen") => `
 <div style="font-family:Arial,Helvetica,sans-serif;background:#f6f7fb;padding:28px;color:#14161F">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e7e9f0">
     <div style="background:linear-gradient(90deg,#2F80FF,#8B2FE0 60%,#E91E8C);padding:20px 26px;color:#ffffff;font-size:20px;font-weight:700">
-      ${issuer}
+      ${issuer === "NG Marketing Solution" ? `<img src="${NG_LOGO_URL}" alt="" width="44" height="44" style="vertical-align:middle;border-radius:8px;margin-right:12px"/>` : ""}<span style="vertical-align:middle">${issuer}</span>
     </div>
     <div style="padding:26px">
       ${inner}

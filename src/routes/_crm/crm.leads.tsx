@@ -323,8 +323,11 @@ function LeadsPage() {
                       <BillingConfirmedBadge lead={lead} />
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {lead.company || lead.email || lead.phone}
+                      {lead.company || lead.email || "—"}
                     </p>
+                    {lead.phone ? (
+                      <p className="truncate text-xs font-medium text-foreground">{lead.phone}</p>
+                    ) : null}
                     <div className="mt-2 flex flex-wrap items-center gap-1">
                       {lead.tags.slice(0, 2).map((t) => (
                         <Badge key={t} variant="outline" className="text-[10px]">
@@ -351,10 +354,11 @@ function LeadsPage() {
         </div>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="w-full min-w-[980px] text-sm">
             <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Lead</th>
+                <th className="px-4 py-3">Phone</th>
                 <th className="px-4 py-3">Company</th>
                 <th className="px-4 py-3">Stage</th>
                 <th className="px-4 py-3">Rep</th>
@@ -378,7 +382,16 @@ function LeadsPage() {
                       <DoctorBadge lead={lead} />
                       <BillingConfirmedBadge lead={lead} />
                     </span>
-                    <p className="text-xs text-muted-foreground">{lead.email || lead.phone}</p>
+                    <p className="text-xs text-muted-foreground">{lead.email || "—"}</p>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                    {lead.phone ? (
+                      <a href={`tel:${lead.phone.replace(/\s/g, "")}`} className="hover:text-primary">
+                        {lead.phone}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{lead.company || "—"}</td>
                   <td className="px-4 py-3">

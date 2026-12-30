@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { UPI_ID, billingTotals, formatAmount, istDateTime, upiPayLink, type BillingLine } from "@/lib/billing";
 import { NAP } from "@/lib/aeo";
+import { NG_LOGO_JPEG_BASE64 } from "@/lib/ng-logo.server";
 import { socialMediaPayment, type BillingIssuer, type BillingTermsType } from "@/lib/social-media-terms";
 
 export interface BillingDoc {
@@ -98,8 +99,14 @@ export async function renderBillingPdf(doc: BillingDoc, sig?: SignatureInfo) {
   };
 
   page.drawRectangle({ x: 0, y: H - 90, width: W, height: 90, color: BLUE });
-  page.drawText(doc.issuerName, { x: M, y: H - 52, size: 24, font: bold, color: rgb(1, 1, 1) });
-  page.drawText(clean(`Billing ${doc.billingNumber}`), { x: M, y: H - 74, size: 11, font, color: rgb(1, 1, 1) });
+  let headX = M;
+  if (doc.issuerName === "NG Marketing Solution") {
+    const logo = await pdf.embedJpg(Uint8Array.from(atob(NG_LOGO_JPEG_BASE64), (c) => c.charCodeAt(0)));
+    page.drawImage(logo, { x: M, y: H - 75, width: 60, height: 60 });
+    headX = M + 74;
+  }
+  page.drawText(doc.issuerName, { x: headX, y: H - 52, size: 24, font: bold, color: rgb(1, 1, 1) });
+  page.drawText(clean(`Billing ${doc.billingNumber}`), { x: headX, y: H - 74, size: 11, font, color: rgb(1, 1, 1) });
   y = H - 120;
 
   text(doc.title, M, 15, bold);

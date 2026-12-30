@@ -8,6 +8,7 @@ import { downloadBillingPdf, getBilling, requestBillingChanges, signBilling } fr
 import { formatAmount } from "@/lib/billing";
 import { socialMediaPayment } from "@/lib/social-media-terms";
 import { VizogenMark } from "@/components/brand/logo";
+import ngLogo from "@/assets/ng-marketing-solution-logo.jpeg.asset.json";
 import { NAP } from "@/lib/aeo";
 import { UpiPay } from "@/components/site/upi-pay";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,11 @@ function Shell({ children, number, issuer = "Vizogen" }: { children: React.React
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
           <header className="gradient-brand flex flex-wrap items-center justify-between gap-3 px-5 py-5 text-primary-foreground sm:px-8">
             <div className="flex min-w-0 items-center gap-2.5">
-              <VizogenMark className="size-9 shrink-0" />
+              {issuer === "NG Marketing Solution" ? (
+                <img src={ngLogo.url} alt="NG Marketing Solution logo" width={44} height={44} className="size-11 shrink-0 rounded-lg object-cover" />
+              ) : (
+                <VizogenMark className="size-9 shrink-0" />
+              )}
               <span className="text-lg font-bold font-display">{issuer}</span>
             </div>
             {number ? <span className="font-mono text-sm opacity-95">{number}</span> : null}
