@@ -21,3 +21,5 @@
 
 - [x] Remove the "Free 7-day trial. 30-day money-back guarantee" line from the WhatsApp pricing section.
 - [x] Preserve the original creator when the main admin edits a staff proposal or bill; ownership and revision regression tests pass.
+
+- [ ] Send NG Marketing Solution proposals from info.ngmarketingsolution@gmail.com — waiting for a workspace member to connect that Gmail account; keep other issuers unchanged.
